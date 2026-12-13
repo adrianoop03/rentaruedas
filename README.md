@@ -113,6 +113,27 @@ python -m unittest discover -s tests -v
 
 En otra terminal, valida frontend con `npm test`, `npm run lint` y `npm run build` desde `frontend`.
 
+### Preparar la presentacion en otra computadora
+
+Clona el repositorio y usa la rama aprobada `main`:
+
+```powershell
+git clone https://github.com/adrianoop03/rentaruedas.git
+Set-Location rentaruedas
+git switch main
+```
+
+Instala Python 3.10 o posterior, Node.js 22.12 o posterior, Git y npm. Crea un entorno virtual Python, instala `backend\requirements.txt` y ejecuta `npm ci` dentro de `frontend`. Cada computadora crea su propia base en `instance/`; las cuentas y reservas de esta computadora no se copian al clonar.
+
+Para preparar ambos accesos de demostracion en la notebook:
+
+1. Inicia el backend y frontend con los comandos anteriores.
+2. En la pantalla de acceso, selecciona **Registrate** y crea la cuenta cliente que usaras en la presentacion.
+3. En otra terminal, con el entorno Python activo, ejecuta `flask --app run:create_app create-admin` desde `backend`. Elige y guarda el correo y la contrasena del administrador; el comando los solicita y no los imprime.
+4. Cierra la sesion de cliente y entra con las credenciales de administrador para mostrar el panel de administracion.
+
+Los roles se determinan en el backend. El registro publico solo crea clientes; no ingreses credenciales reales de produccion en una instalacion de demostracion.
+
 ### Endpoints disponibles
 
 - `GET /api/health`: comprueba que la API responde.
