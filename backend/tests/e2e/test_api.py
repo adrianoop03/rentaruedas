@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from app import create_app
+from app.database import DEMO_VEHICLES, init_db
 from app.models.user import create_user
 from werkzeug.security import generate_password_hash
 
@@ -101,6 +102,66 @@ class RecommendationApiTests(unittest.TestCase):
         self.assertTrue(all(vehicle["year"] >= 2024 for vehicle in vehicles))
         self.assertTrue(all(vehicle["is_demo"] for vehicle in vehicles))
         self.assertIn("Cronos", {vehicle["model"] for vehicle in vehicles})
+        self.assertEqual(len(vehicles), len(DEMO_VEHICLES))
+        self.assertTrue(
+            {
+                ("Toyota", "Hilux"),
+                ("Volkswagen", "Polo"),
+                ("Renault", "Duster"),
+                ("Chevrolet", "Onix"),
+                ("Jeep", "Renegade"),
+            }.issubset(
+                {(vehicle["brand"], vehicle["model"]) for vehicle in vehicles}
+            )
+        )
+
+        with self.app.app_context():
+            init_db()
+        repeated_seed = self.client.get("/api/vehicles")
+        self.assertEqual(len(repeated_seed.json["vehicles"]), len(DEMO_VEHICLES))
+
+    def test_demo_seed_adds_missing_models_without_overwriting_existing_vehicles(self):
+        database_path = Path(self.temporary_directory.name) / "existing.sqlite3"
+        app = create_app(
+            {
+                "TESTING": True,
+                "DATABASE": str(database_path),
+                "SEED_DEMO_DATA": False,
+            }
+        )
+        database = sqlite3.connect(database_path)
+        try:
+            database.execute(
+                """
+                INSERT INTO vehicles (
+                    brand, model, year, category, passengers, uses,
+                    daily_rate_ars, available, is_demo
+                ) VALUES ('fiat', 'cronos', 2024, 'auto', 5, '[]', 777777, 0, 0)
+                """
+            )
+            database.commit()
+        finally:
+            database.close()
+
+        app.config["SEED_DEMO_DATA"] = True
+        with app.app_context():
+            init_db()
+
+        database = sqlite3.connect(database_path)
+        try:
+            vehicles = database.execute(
+                "SELECT brand, model, daily_rate_ars, available, is_demo FROM vehicles"
+            ).fetchall()
+        finally:
+            database.close()
+
+        self.assertEqual(len(vehicles), len(DEMO_VEHICLES))
+        existing_cronos = next(
+            vehicle
+            for vehicle in vehicles
+            if vehicle[0].casefold() == "fiat" and vehicle[1].casefold() == "cronos"
+        )
+        self.assertEqual(existing_cronos, ("fiat", "cronos", 777777, 0, 0))
 
     def test_recommendations_match_budget_use_capacity_and_year(self):
         response = self.client.post(
@@ -125,6 +186,22 @@ class RecommendationApiTests(unittest.TestCase):
             self.assertLessEqual(vehicle["daily_rate_ars"], 80000)
             self.assertIn("ciudad", vehicle["uses"])
             self.assertTrue(vehicle["explanation"])
+
+    def test_recommendations_include_new_demo_models_for_cargo(self):
+        response = self.client.post(
+            "/api/recommendations",
+            json={
+                "passengers": 5,
+                "usage": "carga",
+                "budget_ars_per_day": 200000,
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        models = {vehicle["model"] for vehicle in response.json["recommendations"]}
+        self.assertIn("Hilux", models)
+        self.assertIn("Strada", models)
+        self.assertIn("Kangoo", models)
 
     def test_recommendations_exclude_old_and_unavailable_vehicles(self):
         self.insert_vehicle("ModeloAntiguo", 2023)
