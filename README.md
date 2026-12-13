@@ -57,7 +57,7 @@ frontend/
 
 Los controladores reciben las solicitudes HTTP y delegan la logica en servicios; los modelos encapsulan las consultas al almacenamiento. React consume la API Flask mediante el proxy de Vite durante el desarrollo.
 
-El backend precarga vehiculos comercializados en Argentina, todos modelo 2024 o posterior: Fiat Cronos, Toyota Yaris, Peugeot 208, Chevrolet Tracker, Ford Ranger, Nissan Frontier y Fiat Fiorino. Los precios diarios son valores ficticios para probar filtros; cada registro lleva `is_demo: true` y no representa una tarifa oficial ni disponibilidad comercial real. Los vehiculos agregados desde el panel tambien se identifican como datos demo.
+El backend precarga 31 autos, camionetas y utilitarios modelo 2024 o posterior de marcas comercializadas en Argentina: Fiat Cronos, Fiorino, Pulse, Fastback y Strada; Toyota Yaris, Corolla, Corolla Cross y Hilux; Peugeot 208, 2008 y Partner; Chevrolet Tracker, Onix, Montana y S10; Ford Ranger, Territory y Maverick; Nissan Frontier, Kicks y Versa; Volkswagen Polo, Virtus y Taos; Renault Duster, Oroch y Kangoo; Citroen C3 y Berlingo; y Jeep Renegade. Los precios diarios son ficticios para probar filtros; cada registro lleva `is_demo: true` y no representa una tarifa oficial ni disponibilidad comercial real. La carga agrega modelos demo faltantes sin duplicar registros ni borrar vehiculos existentes. Los vehiculos agregados desde el panel tambien se identifican como datos demo.
 
 Las fotografias del catalogo son ilustrativas y pueden mostrar una version o mercado distinto del registro de demostracion. Se guardan localmente en `frontend/public/images/vehicles/`; la aplicacion no necesita conectarse a un servicio de imagenes para mostrarlas.
 
@@ -310,6 +310,42 @@ diseno adaptable.
 No agregues datos de muestra como si fueran datos reales, no inventes rutas de API y no
 implementes otras pantallas fuera del alcance. Incluye o actualiza pruebas aprobadas,
 ejecuta lint/build o las pruebas pertinentes y reporta resultados. No hagas commits.
+```
+
+#### Prompt listo para disenar las dos vistas
+
+Usa este prompt para trabajar la propuesta visual antes de implementar componentes:
+
+```text
+Contexto: estoy desarrollando Renta-Ruedas, un sistema local para alquilar vehiculos
+como proyecto final de Programacion 2. Usa React y Vite en frontend/ y una API REST
+Flask en backend/. La app funciona localmente y el recomendador consulta reglas y
+vehiculos argentinos modelo 2024 o posterior guardados en SQLite; no usa un LLM.
+
+Problema: necesito una interfaz clara, coherente y adaptable para dos tipos de usuario,
+que permita a un cliente encontrar y reservar un vehiculo y a un administrador gestionar
+la flota, las reservas y los contratos. Disena dos vistas distintas: cliente y
+administrador. La marca es Renta-Ruedas y el isotipo del logo dice R-D. Usa una identidad
+azul inspirada en la referencia visual de InGuard, sin copiar su codigo, textos ni
+recursos. Incluye fotos locales de vehiculos, tarjetas legibles, navegacion clara y
+estados de carga, error y listas vacias. Mantene accesibilidad y diseno adaptable.
+
+Antes de proponer una solucion, revisa las pantallas, componentes, estilos, rutas y
+servicios que ya existen. No inventes funcionalidades, politicas, datos reales ni rutas
+de API. Manten separadas las acciones y permisos de cliente y administrador. Los datos
+del catalogo y sus precios son de demostracion. No agregues dependencias, no cambies
+backend, autenticacion ni reglas de negocio, y no reemplaces funcionalidades existentes.
+
+Primero entrega solo una propuesta: objetivo de cada vista, recorrido principal,
+estructura de componentes, cambios de estilo y archivos que habria que tocar. Explica
+como la propuesta reutiliza la estructura actual y como mostraria los estados de carga,
+error y vacio. No edites archivos, no ejecutes comandos que modifiquen el proyecto y no
+hagas commits, cambios de rama, merges ni push. Detente y espera mi aprobacion expresa.
+
+Despues de recibir aprobacion, implementa exclusivamente el alcance aprobado. Si una
+decision de diseno o regla no esta especificada, preguntame antes de asumirla. Al
+terminar, muestra el diff, ejecuta las pruebas pertinentes y reporta los resultados;
+no hagas commit ni publiques cambios sin mi autorizacion.
 ```
 
 ### 5. Conectar frontend y API
