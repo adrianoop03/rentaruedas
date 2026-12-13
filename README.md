@@ -26,37 +26,49 @@ RentaRueda/
 `-- .gitignore
 ```
 
-El backend tiene una primera API Flask con SQLite y un recomendador local. El frontend React sigue siendo la plantilla inicial y todavia no consume la API; las pantallas y la integracion se implementaran en incrementos posteriores.
+La aplicacion permite registrarse como cliente, iniciar sesion, recibir recomendaciones, crear y cancelar reservas, y administrar flota, reservas, contratos, pagos parciales y devoluciones. Los administradores se crean desde la consola del backend; el registro publico nunca permite elegir el rol.
 
-La API se organiza por responsabilidades, siguiendo el enfoque modular de InGuard:
+La estructura sigue una separacion modular inspirada en InGuard, adaptada a RentaRueda:
 
 ```text
 backend/
 |-- app/
-|   |-- models/       # Transformacion de entidades del dominio
-|   |-- routes/       # Endpoints HTTP agrupados por recurso
-|   |-- services/     # Reglas de negocio del recomendador
-|   |-- db.py         # Conexion, esquema e inicializacion SQLite
-|   `-- __init__.py   # Application factory y registro de rutas
+|   |-- config.py
+|   |-- controllers/  # HTTP, validacion de entrada y respuestas
+|   |-- models/       # Entidades y consultas SQLite
+|   |-- routes/       # Blueprints por recurso
+|   |-- services/     # Reglas de negocio
+|   |-- database.py   # Conexion, esquema, migraciones y datos demo
+|   |-- security.py   # Autenticacion y permisos por rol
+|   `-- __init__.py   # Application factory y comando create-admin
 |-- tests/
-|   `-- integration/  # Pruebas de los endpoints con SQLite
+|   |-- e2e/          # API completa con SQLite temporal
+|   `-- unit/         # Reglas de fechas y reservas
 |-- requirements.txt
 `-- run.py
+
+frontend/
+`-- src/
+    |-- components/   # Componentes reutilizables
+    |-- pages/        # Vistas de cliente y administracion
+    |-- services/     # API, sesion, fechas y formato
+    `-- test/         # Pruebas de formato y hora local
 ```
 
-La separacion se mantiene sencilla para el alcance actual: las rutas validan solicitudes HTTP, el servicio aplica las reglas de recomendacion, y el modelo serializa los vehiculos. La estructura React se modularizara con el primer flujo de pantalla, en lugar de crear carpetas vacias.
+Los controladores reciben las solicitudes HTTP y delegan la logica en servicios; los modelos encapsulan las consultas al almacenamiento. React consume la API Flask mediante el proxy de Vite durante el desarrollo.
 
-El backend precarga en SQLite vehiculos de demostracion: Fiat Cronos, Toyota Yaris, Peugeot 208, Chevrolet Tracker, Ford Ranger, Nissan Frontier y Fiat Fiorino. Los precios diarios son valores ficticios para probar filtros; cada registro lleva `is_demo: true` y no representa una tarifa oficial ni disponibilidad comercial real.
+El backend precarga vehiculos comercializados en Argentina, todos modelo 2024 o posterior: Fiat Cronos, Toyota Yaris, Peugeot 208, Chevrolet Tracker, Ford Ranger, Nissan Frontier y Fiat Fiorino. Los precios diarios son valores ficticios para probar filtros; cada registro lleva `is_demo: true` y no representa una tarifa oficial ni disponibilidad comercial real. Los vehiculos agregados desde el panel tambien se identifican como datos demo.
 
-En PowerShell, desde la carpeta raiz del proyecto, prepara el entorno Python:
+En PowerShell, desde la carpeta raiz del proyecto, configura el entorno y las variables locales:
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r backend\requirements.txt
+Copy-Item backend\.env.example .env
 ```
 
-En una terminal, inicia la API:
+Antes de ejecutar, reemplaza `RENTARUEDAS_SECRET_KEY` en `.env` por una clave aleatoria de desarrollo. No compartas ni subas ese archivo. En una terminal, inicia la API:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
@@ -72,7 +84,14 @@ npm ci
 npm run dev
 ```
 
-La API queda disponible en `http://127.0.0.1:5000`. La base se crea en `instance\rentaruedas.sqlite3` al iniciar el backend. Para ejecutar las pruebas, desde la carpeta raiz:
+La interfaz queda disponible en la URL que informa Vite (habitualmente `http://localhost:5173`) y la API en `http://127.0.0.1:5000`. La base se crea en `instance\rentaruedas.sqlite3` al iniciar el backend. Para dar de alta el primer administrador, desde una terminal con el entorno Python activado:
+
+```powershell
+Set-Location backend
+flask --app run:create_app create-admin
+```
+
+El comando solicita nombre, correo y contrasena sin imprimirla. Para ejecutar las pruebas desde la raiz:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
@@ -80,11 +99,19 @@ Set-Location backend
 python -m unittest discover -s tests -v
 ```
 
+En otra terminal, valida frontend con `npm test`, `npm run lint` y `npm run build` desde `frontend`.
+
 ### Endpoints disponibles
 
 - `GET /api/health`: comprueba que la API responde.
-- `GET /api/vehicles`: devuelve el catalogo local, incluyendo la marca `is_demo`.
-- `POST /api/recommendations`: recibe `passengers` (entero positivo), `usage` (`ciudad`, `familiar`, `trabajo`, `carga` o `mixto`) y `budget_ars_per_day` (numero positivo). Filtra disponibilidad, ano modelo 2024 o posterior, capacidad, uso y presupuesto; ordena por tarifa diaria y devuelve una explicacion por resultado. La respuesta identifica el modo como `local_rules`.
+- `POST /api/register`, `POST /api/login`, `GET /api/me`: registro de cliente, inicio de sesion y perfil autenticado.
+- `GET /api/vehicles`: catalogo activo. `POST`, `PATCH` y `DELETE /api/vehicles` y `/api/vehicles/<id>` requieren rol administrador.
+- `GET /api/admin/vehicles`: inventario de administracion, incluidos vehiculos fuera de servicio.
+- `POST /api/recommendations`: recibe `passengers`, `usage` (`ciudad`, `familiar`, `trabajo`, `carga` o `mixto`) y `budget_ars_per_day`; puede recibir tambien `pickup_at` y `return_at`. Filtra disponibilidad, ano modelo 2024 o posterior, capacidad, uso y presupuesto, ordena por tarifa diaria y explica las coincidencias. La respuesta identifica el modo como `local_rules`.
+- `GET` y `POST /api/reservations`: consulta reservas propias (o todas, para administracion) y crea reservas autenticadas. `POST /api/reservations/<id>/cancel` permite cancelar una reserva propia hasta 12 horas antes del retiro.
+- `GET /api/contracts`: contratos para administracion. `POST /api/reservations/<id>/contract`, `POST /api/contracts/<id>/payments` y `POST /api/contracts/<id>/return` gestionan contratos, pagos parciales y devoluciones (solo administracion).
+
+Las fechas de retiro y devolucion se interpretan como hora local de Argentina. El alquiler se factura por dias calendario inclusivos, con un minimo de un dia. La disponibilidad bloquea el intervalo de alquiler y una hora adicional para la devolucion.
 
 Ejemplo de solicitud:
 
