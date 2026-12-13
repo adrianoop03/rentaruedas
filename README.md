@@ -14,6 +14,70 @@ Prompts de trabajo para desarrollar y presentar el sistema de alquiler de vehicu
 
 El recomendador local no requiere internet ni una clave. El catalogo debe distinguir marca, modelo, ano modelo, categoria, capacidad, uso recomendado, precio y disponibilidad. Usar informacion de vehiculos y precios que el equipo haya verificado; si se cargan datos ficticios para la demostracion, identificarlos claramente como datos de ejemplo. Los ejemplos de marcas no implican que se haya verificado o cargado un catalogo completo.
 
+## Estructura y estado actual
+
+El frontend y el backend son carpetas hermanas en la raiz del proyecto:
+
+```text
+RentaRueda/
+|-- frontend/   React + Vite
+|-- backend/    Flask + SQLite
+|-- README.md
+`-- .gitignore
+```
+
+El backend tiene una primera API Flask con SQLite y un recomendador local. El frontend React sigue siendo la plantilla inicial y todavia no consume la API; las pantallas y la integracion se implementaran en incrementos posteriores.
+
+El backend precarga en SQLite vehiculos de demostracion: Fiat Cronos, Toyota Yaris, Peugeot 208, Chevrolet Tracker, Ford Ranger, Nissan Frontier y Fiat Fiorino. Los precios diarios son valores ficticios para probar filtros; cada registro lleva `is_demo: true` y no representa una tarifa oficial ni disponibilidad comercial real.
+
+En PowerShell, desde la carpeta raiz del proyecto, prepara el entorno Python:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r backend\requirements.txt
+```
+
+En una terminal, inicia la API:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+Set-Location backend
+python run.py
+```
+
+En otra terminal, inicia React:
+
+```powershell
+Set-Location frontend
+npm ci
+npm run dev
+```
+
+La API queda disponible en `http://127.0.0.1:5000`. La base se crea en `instance\rentaruedas.sqlite3` al iniciar el backend. Para ejecutar las pruebas, desde la carpeta raiz:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+Set-Location backend
+python -m unittest discover -s tests -v
+```
+
+### Endpoints disponibles
+
+- `GET /api/health`: comprueba que la API responde.
+- `GET /api/vehicles`: devuelve el catalogo local, incluyendo la marca `is_demo`.
+- `POST /api/recommendations`: recibe `passengers` (entero positivo), `usage` (`ciudad`, `familiar`, `trabajo`, `carga` o `mixto`) y `budget_ars_per_day` (numero positivo). Filtra disponibilidad, ano modelo 2024 o posterior, capacidad, uso y presupuesto; ordena por tarifa diaria y devuelve una explicacion por resultado. La respuesta identifica el modo como `local_rules`.
+
+Ejemplo de solicitud:
+
+```json
+{
+  "passengers": 4,
+  "usage": "ciudad",
+  "budget_ars_per_day": 80000
+}
+```
+
 ## Reglas para trabajar con el asistente
 
 Copiar este bloque al inicio de cada sesion de trabajo:
