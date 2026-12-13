@@ -1,6 +1,6 @@
-# RentaRueda
+# Renta-Ruedas
 
-Prompts de trabajo para desarrollar y presentar el sistema de alquiler de vehiculos del final de Programacion 2. El proyecto de modelado contempla administracion de flota, reservas, contratos, pagos, devoluciones y recomendaciones de vehiculos.
+Prompts de trabajo para desarrollar y presentar Renta-Ruedas, el sistema de alquiler de vehiculos del final de Programacion 2. El proyecto de modelado contempla administracion de flota, reservas, contratos, pagos, devoluciones y recomendaciones de vehiculos.
 
 > Estos prompts guian a un asistente de codigo; no son controles de seguridad ejecutables por si solos. La proteccion real de ramas, las revisiones obligatorias y los checks deben configurarse en GitHub. Ningun prompt reemplaza la revision y aprobacion del equipo.
 
@@ -19,7 +19,7 @@ El recomendador local no requiere internet ni una clave. El catalogo debe distin
 El frontend y el backend son carpetas hermanas en la raiz del proyecto:
 
 ```text
-RentaRueda/
+Renta-Ruedas/
 |-- frontend/   React + Vite
 |-- backend/    Flask + SQLite
 |-- README.md
@@ -28,7 +28,7 @@ RentaRueda/
 
 La aplicacion permite registrarse como cliente, iniciar sesion, recibir recomendaciones, crear y cancelar reservas, y administrar flota, reservas, contratos, pagos parciales y devoluciones. Los administradores se crean desde la consola del backend; el registro publico nunca permite elegir el rol.
 
-La estructura sigue una separacion modular inspirada en InGuard, adaptada a RentaRueda:
+La estructura sigue una separacion modular inspirada en InGuard, adaptada a Renta-Ruedas:
 
 ```text
 backend/
@@ -59,6 +59,18 @@ Los controladores reciben las solicitudes HTTP y delegan la logica en servicios;
 
 El backend precarga vehiculos comercializados en Argentina, todos modelo 2024 o posterior: Fiat Cronos, Toyota Yaris, Peugeot 208, Chevrolet Tracker, Ford Ranger, Nissan Frontier y Fiat Fiorino. Los precios diarios son valores ficticios para probar filtros; cada registro lleva `is_demo: true` y no representa una tarifa oficial ni disponibilidad comercial real. Los vehiculos agregados desde el panel tambien se identifican como datos demo.
 
+Las fotografias del catalogo son ilustrativas y pueden mostrar una version o mercado distinto del registro de demostracion. Se guardan localmente en `frontend/public/images/vehicles/`; la aplicacion no necesita conectarse a un servicio de imagenes para mostrarlas.
+
+| Vehiculo | Credito | Licencia y fuente |
+|---|---|---|
+| Fiat Cronos | Arthur RPereira | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Fiat_Cronos_2025_front_end_with_headlights_off.jpg) |
+| Toyota Yaris | Alexander-93 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2024_Toyota_Yaris_Hybrid_130_%28XP210%29_IMG_9425.jpg) |
+| Peugeot 208 | Alexander-93 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Peugeot_208_B_facelift_Automesse_Ludwigsburg_2024_IMG_1534.jpg) |
+| Chevrolet Tracker | Just a Man | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2024_Chevrolet_Tracker_1.2_Turbo_AT.jpg) |
+| Ford Ranger | Just a Man | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2024_Ford_Ranger_V6_Limited_%28Argentina%29,_front_side.jpg) |
+| Nissan Frontier | Bull-Doser | Dominio publico · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2024_Nissan_Frontier_au_SIAM_2024.jpg) |
+| Fiat Fiorino | Maxi-Napo-99 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2023_Fiat_Fiorino_Endurance_1.4_Fire_Evo_%28facelift%29.jpg) |
+
 En PowerShell, desde la carpeta raiz del proyecto, configura el entorno y las variables locales:
 
 ```powershell
@@ -84,7 +96,7 @@ npm ci
 npm run dev
 ```
 
-La interfaz queda disponible en la URL que informa Vite (habitualmente `http://localhost:5173`) y la API en `http://127.0.0.1:5000`. La base se crea en `instance\rentaruedas.sqlite3` al iniciar el backend. Para dar de alta el primer administrador, desde una terminal con el entorno Python activado:
+La interfaz queda disponible en la URL que informa Vite (habitualmente `http://localhost:5173`) y la API en `http://127.0.0.1:5000`. Al iniciar el backend se crea `instance\rentaruedas.sqlite3`. La carpeta `instance/` (singular) contiene datos locales generados en ejecucion, como la base SQLite con cuentas y reservas. No contiene codigo fuente; esta excluida de Git y no debe subirse al repositorio. Para dar de alta el primer administrador, desde una terminal con el entorno Python activado:
 
 ```powershell
 Set-Location backend
@@ -179,6 +191,8 @@ Usar commits pequenos, cada uno con un cambio coherente:
 
 Formato sugerido: `tipo(ambito): verbo breve en infinitivo`. No mezclar una funcionalidad, un arreglo y una reformulacion grande en el mismo commit. El asistente puede **proponer** el mensaje; una persona revisa el diff y ejecuta el commit.
 
+El mensaje debe explicar el cambio concreto: por ejemplo, `fix(backend): rechazar retiros en fechas pasadas`. Evita mensajes genericos como `fix solucion de codigo`.
+
 ## Prompts para desarrollar la app
 
 Usar el bloque de reglas anterior en cada etapa. Ejecutar los prompts en orden. Cada etapa comienza con inspeccion y propuesta; no se autoriza a si misma a editar.
@@ -186,7 +200,7 @@ Usar el bloque de reglas anterior en cada etapa. Ejecutar los prompts en orden. 
 ### 1. Analizar el repositorio y planificar
 
 ```text
-Analiza el repositorio actual de RentaRueda sin editar archivos ni ejecutar operaciones
+Analiza el repositorio actual de Renta-Ruedas sin editar archivos ni ejecutar operaciones
 de Git que cambien el estado. El frontend React/Vite puede estar incompleto y el backend
 Flask puede no existir todavia: verifica el estado real antes de asumirlo.
 
@@ -260,7 +274,7 @@ Orden sugerido de historias:
 ### 4. Implementar el frontend
 
 ```text
-Implementa solo la pantalla o componente aprobado para RentaRueda en React/Vite.
+Implementa solo la pantalla o componente aprobado para Renta-Ruedas en React/Vite.
 Pantalla o historia: [NOMBRE].
 Actor y tarea: [CLIENTE/ADMINISTRADOR; QUE NECESITA HACER].
 Criterios de aceptacion: [LISTA].
@@ -293,7 +307,7 @@ fallida como exito. Prueba el flujo aprobado y reporta cada comando ejecutado.
 ### 6. Construir el recomendador local
 
 ```text
-Implementa solo el recomendador local aprobado para RentaRueda. No integres proveedores
+Implementa solo el recomendador local aprobado para Renta-Ruedas. No integres proveedores
 LLM, servicios externos ni funciones que requieran internet.
 
 El catalogo debe incluir autos, camionetas y utilitarios comercializados en Argentina
@@ -364,7 +378,7 @@ presenta la accion, origen, destino y efecto esperado, y pide confirmacion expre
 ## Prompt de estudio y defensa oral
 
 ```text
-Ayudame a preparar la defensa de RentaRueda para Programacion 2. Usa ejemplos del codigo
+Ayudame a preparar la defensa de Renta-Ruedas para Programacion 2. Usa ejemplos del codigo
 y del modelo del proyecto; separa lo que esta implementado de lo que es una propuesta.
 Explicalo con palabras simples y despues hazme preguntas de a una, esperando mi respuesta.
 No respondas por mi ni inventes implementaciones.
@@ -395,7 +409,7 @@ errores que yo deba verificar. Nunca ejecutes codigo ni cambies archivos sin per
 
 ## Checklist para la presentacion
 
-- Explicar el problema que resuelve RentaRueda y mostrar una historia de usuario con sus criterios.
+- Explicar el problema que resuelve Renta-Ruedas y mostrar una historia de usuario con sus criterios.
 - Mostrar el flujo de ramas, un diff pequeno, un Pull Request y commits con tipos coherentes.
 - Demostrar una prueba manual o automatizada y explicar un caso limite.
 - Mostrar el recomendador local sin internet, explicar sus reglas y aclarar que no usa un modelo generativo.
