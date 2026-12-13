@@ -1,9 +1,9 @@
 export default function AppHeader({ user, activeView, onNavigate, onLogout }) {
   return (
     <header className="topbar">
-      <a className="brand" href="/" aria-label="RentaRueda, inicio">
-        <span className="brand-mark" aria-hidden="true">R</span>
-        <span>renta<span className="brand-accent">rueda</span></span>
+      <a className="brand" href="/" aria-label="Renta-Ruedas, inicio">
+        <span className="brand-mark" aria-hidden="true">R-D</span>
+        <span>Renta<span className="brand-accent">-Ruedas</span></span>
       </a>
       <nav className="main-nav" aria-label="Navegacion principal">
         {user.role === 'client' ? (

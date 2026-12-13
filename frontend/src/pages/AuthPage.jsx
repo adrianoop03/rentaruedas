@@ -31,8 +31,8 @@ export default function AuthPage({ onAuthenticated }) {
     <main className="auth-layout">
       <section className="auth-story">
         <a className="brand brand-light" href="/">
-          <span className="brand-mark" aria-hidden="true">R</span>
-          <span>renta<span className="brand-accent">rueda</span></span>
+          <span className="brand-mark" aria-hidden="true">R-D</span>
+          <span>Renta<span className="brand-accent">-Ruedas</span></span>
         </a>
         <div className="auth-story-copy">
           <span className="hero-kicker">Tu camino, a tu manera</span>
@@ -43,12 +43,12 @@ export default function AuthPage({ onAuthenticated }) {
             <i />
           </div>
         </div>
-        <span className="story-footnote">RentaRueda · Proyecto Programación 2</span>
+        <span className="story-footnote">Renta-Ruedas</span>
       </section>
       <section className="auth-panel">
         <div className="auth-form-wrap">
           <div className="mobile-brand">
-            <span className="brand-mark" aria-hidden="true">R</span> rentaruedas
+            <span className="brand-mark" aria-hidden="true">R-D</span> Renta-Ruedas
           </div>
           <p className="eyebrow">{mode === 'login' ? 'Qué bueno verte' : 'Empezá tu viaje'}</p>
           <h2>{mode === 'login' ? 'Ingresá a tu cuenta' : 'Crear cuenta de cliente'}</h2>

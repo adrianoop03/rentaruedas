@@ -21,7 +21,7 @@ export default function AdminDashboard({ user, onLogout }) {
         {activeView === 'contracts' && <ContractsPage />}
       </main>
       <footer className="app-footer">
-        <span>RentaRueda · Administración</span><span>Catálogo demostrativo · Programación 2</span>
+        <span>Renta-Ruedas · Administración</span><span>Catálogo demostrativo · Programación 2</span>
       </footer>
     </div>
   )

@@ -290,7 +290,7 @@ export default function ClientDashboard({ user, onLogout }) {
         )}
       </main>
       <footer className="app-footer">
-        <span>RentaRueda</span><span>Catálogo demostrativo · Programación 2</span>
+        <span>Renta-Ruedas</span><span>Catálogo demostrativo · Programación 2</span>
       </footer>
     </div>
   )

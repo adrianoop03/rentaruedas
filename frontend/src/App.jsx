@@ -53,7 +53,7 @@ function App() {
   }
 
   if (loading) {
-    return <main className="loading-screen">Preparando RentaRueda...</main>
+    return <main className="loading-screen">Preparando Renta-Ruedas...</main>
   }
 
   if (!session) return <AuthPage onAuthenticated={handleAuthenticated} />
