@@ -28,6 +28,24 @@ RentaRueda/
 
 El backend tiene una primera API Flask con SQLite y un recomendador local. El frontend React sigue siendo la plantilla inicial y todavia no consume la API; las pantallas y la integracion se implementaran en incrementos posteriores.
 
+La API se organiza por responsabilidades, siguiendo el enfoque modular de InGuard:
+
+```text
+backend/
+|-- app/
+|   |-- models/       # Transformacion de entidades del dominio
+|   |-- routes/       # Endpoints HTTP agrupados por recurso
+|   |-- services/     # Reglas de negocio del recomendador
+|   |-- db.py         # Conexion, esquema e inicializacion SQLite
+|   `-- __init__.py   # Application factory y registro de rutas
+|-- tests/
+|   `-- integration/  # Pruebas de los endpoints con SQLite
+|-- requirements.txt
+`-- run.py
+```
+
+La separacion se mantiene sencilla para el alcance actual: las rutas validan solicitudes HTTP, el servicio aplica las reglas de recomendacion, y el modelo serializa los vehiculos. La estructura React se modularizara con el primer flujo de pantalla, en lugar de crear carpetas vacias.
+
 El backend precarga en SQLite vehiculos de demostracion: Fiat Cronos, Toyota Yaris, Peugeot 208, Chevrolet Tracker, Ford Ranger, Nissan Frontier y Fiat Fiorino. Los precios diarios son valores ficticios para probar filtros; cada registro lleva `is_demo: true` y no representa una tarifa oficial ni disponibilidad comercial real.
 
 En PowerShell, desde la carpeta raiz del proyecto, prepara el entorno Python:
