@@ -33,3 +33,6 @@ __pycache__/
 instance/
 *.db
 *.sqlite3
+
+# Local prompt notes
+prompts.md
