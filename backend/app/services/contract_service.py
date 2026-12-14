@@ -38,6 +38,34 @@ def create_contract(reservation_id):
     return get_contract(cursor.lastrowid)
 
 
+def acknowledge_pickup(contract_id, user_id, customer_name):
+    database = get_db()
+    contract = get_contract(contract_id)
+    if not contract:
+        raise ContractError("No se encontro el contrato.")
+    if contract["user_id"] != user_id:
+        raise ContractError("Solo el cliente titular puede aceptar este contrato.")
+    if contract["status"] != "open":
+        raise ContractError("Solo se puede confirmar el retiro de un contrato abierto.")
+    if contract["pickup_acknowledged_at"]:
+        raise ContractError("La aceptación del retiro ya fue registrada.")
+
+    pickup_at = parse_datetime(contract["pickup_at"], "pickup_at")
+    if pickup_at > datetime.now(timezone.utc):
+        raise ContractError("La aceptación se registra al retirar el vehículo.")
+
+    database.execute(
+        """
+        UPDATE contracts
+        SET pickup_acknowledged_at = ?, pickup_acknowledged_by = ?
+        WHERE id = ?
+        """,
+        (datetime.now(timezone.utc).isoformat(timespec="seconds"), customer_name, contract_id),
+    )
+    database.commit()
+    return get_contract(contract_id)
+
+
 def register_payment(contract_id, amount, method):
     if isinstance(amount, bool) or not isinstance(amount, int) or amount < 1:
         raise ContractError("El importe debe ser un entero positivo en pesos.")
@@ -52,6 +80,8 @@ def register_payment(contract_id, amount, method):
         raise ContractError("No se encontro el contrato.")
     if amount > contract["total_ars"] - _paid_amount(contract_id):
         raise ContractError("El pago supera el saldo pendiente del contrato.")
+    if not contract["pickup_acknowledged_at"]:
+        raise ContractError("El contrato debe aceptarse al retirar el vehículo antes de registrar pagos.")
 
     database.execute(
         """

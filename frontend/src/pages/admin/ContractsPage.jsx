@@ -100,6 +100,15 @@ export default function ContractsPage() {
                 <div><span>Pagado</span><strong>{formatCurrency(contract.paid_ars)}</strong></div>
                 <div><span>Saldo</span><strong className={contract.balance_ars ? 'balance-due' : 'balance-paid'}>{formatCurrency(contract.balance_ars)}</strong></div>
               </div>
+              <div className={`pickup-acknowledgment ${contract.pickup_acknowledged_at ? 'pickup-acknowledged' : ''}`}>
+                {contract.pickup_acknowledged_at ? (
+                  <span>
+                    Aceptación registrada por {contract.pickup_acknowledged_by} · {formatDateTime(contract.pickup_acknowledged_at)}
+                  </span>
+                ) : (
+                  <span>Pendiente de aceptación del cliente en el retiro del vehículo.</span>
+                )}
+              </div>
               {contract.payments.length > 0 && (
                 <div className="payment-history">
                   {contract.payments.map((payment) => (
@@ -109,7 +118,7 @@ export default function ContractsPage() {
               )}
               {contract.status === 'open' && (
                 <div className="contract-actions">
-                  {contract.balance_ars > 0 && (
+                  {contract.balance_ars > 0 && contract.pickup_acknowledged_at && (
                     <div className="inline-form">
                       <label>
                         Importe
@@ -138,6 +147,9 @@ export default function ContractsPage() {
                         Registrar pago
                       </button>
                     </div>
+                  )}
+                  {contract.balance_ars > 0 && !contract.pickup_acknowledged_at && (
+                    <p className="muted">Los pagos quedan habilitados después de registrar la aceptación en el retiro.</p>
                   )}
                   <div className="inline-form return-form">
                     <label>

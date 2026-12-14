@@ -52,6 +52,8 @@ def contract_to_dict(contract):
         "paid_ars": paid,
         "balance_ars": contract["total_ars"] - paid,
         "status": contract["status"],
+        "pickup_acknowledged_at": contract["pickup_acknowledged_at"],
+        "pickup_acknowledged_by": contract["pickup_acknowledged_by"],
         "return_at": contract["return_at"],
         "return_condition": contract["return_condition"],
         "payments": [dict(payment) for payment in payments],

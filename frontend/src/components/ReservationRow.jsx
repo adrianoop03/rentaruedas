@@ -6,7 +6,13 @@ const statusLabels = {
   completed: 'Completada',
 }
 
-export default function ReservationRow({ reservation, onCancel, onCreateContract }) {
+export default function ReservationRow({
+  reservation,
+  onCancel,
+  onCreateContract,
+  onPay,
+  onAcceptContract,
+}) {
   const canCancel = reservation.status === 'confirmed'
 
   return (
@@ -33,6 +39,19 @@ export default function ReservationRow({ reservation, onCancel, onCreateContract
           <button className="button button-outline button-small" onClick={onCreateContract}>
             Generar contrato
           </button>
+        )}
+        {onPay && reservation.contract_id && reservation.contract_acknowledged_at && reservation.contract_balance_ars > 0 && (
+          <button className="button button-primary button-small" onClick={onPay}>
+            Pagar con Mercado Pago
+          </button>
+        )}
+        {onAcceptContract && reservation.contract_id && !reservation.contract_acknowledged_at && reservation.status === 'confirmed' && (
+          <button className="button button-outline button-small" onClick={onAcceptContract}>
+            Revisar y aceptar contrato
+          </button>
+        )}
+        {reservation.contract_id && !reservation.contract_acknowledged_at && (
+          <span className="muted">Pago disponible al retirar y aceptar el contrato</span>
         )}
       </div>
     </article>

@@ -1,12 +1,16 @@
 import json
+from io import BytesIO
 import sqlite3
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 from app import create_app
 from app.models.user import create_user
+from app.services.license_service import LicenseUploadError, save_driver_license
+from werkzeug.datastructures import FileStorage
 from werkzeug.security import generate_password_hash
 
 
@@ -98,9 +102,21 @@ class RecommendationApiTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertTrue(vehicles)
+        self.assertEqual(len(vehicles), 33)
         self.assertTrue(all(vehicle["year"] >= 2024 for vehicle in vehicles))
         self.assertTrue(all(vehicle["is_demo"] for vehicle in vehicles))
+        self.assertTrue(
+            all(vehicle["transmission"] in {"automatic", "manual"} for vehicle in vehicles)
+        )
         self.assertIn("Cronos", {vehicle["model"] for vehicle in vehicles})
+        self.assertEqual(
+            {vehicle["fuel_type"] for vehicle in vehicles},
+            {"nafta", "diesel"},
+        )
+        self.assertEqual(
+            next(vehicle["fuel_type"] for vehicle in vehicles if vehicle["model"] == "Ranger"),
+            "diesel",
+        )
 
     def test_recommendations_match_budget_use_capacity_and_year(self):
         response = self.client.post(
@@ -205,6 +221,86 @@ class RecommendationApiTests(unittest.TestCase):
                 database.close()
         self.assertNotEqual(password_hash, "client-password")
 
+    def test_client_can_upload_and_replace_private_driver_license(self):
+        user, token = self.register_client()
+        headers = {"Authorization": f"Bearer {token}"}
+
+        uploaded = self.client.post(
+            "/api/me/license",
+            headers=headers,
+            data={"license": (BytesIO(b"%PDF-1.7\nlicense"), "../licencia.pdf")},
+            content_type="multipart/form-data",
+        )
+
+        self.assertEqual(uploaded.status_code, 200)
+        self.assertTrue(uploaded.json["user"]["has_driver_license"])
+        self.assertEqual(uploaded.json["user"]["driver_license_filename"], "licencia.pdf")
+        self.assertIsNone(uploaded.json["user"].get("driver_license_storage_name"))
+        upload_directory = self.database_path.parent / "licenses"
+        first_file = next(upload_directory.iterdir())
+        self.assertEqual(first_file.read_bytes(), b"%PDF-1.7\nlicense")
+
+        replaced = self.client.post(
+            "/api/me/license",
+            headers=headers,
+            data={"license": (BytesIO(b"\x89PNG\r\n\x1a\nimage"), "licencia.png")},
+            content_type="multipart/form-data",
+        )
+
+        self.assertEqual(replaced.status_code, 200)
+        self.assertEqual(replaced.json["user"]["driver_license_filename"], "licencia.png")
+        saved_files = list(upload_directory.iterdir())
+        self.assertEqual(len(saved_files), 1)
+        self.assertEqual(saved_files[0].read_bytes(), b"\x89PNG\r\n\x1a\nimage")
+
+        saved_user = self.client.get("/api/me", headers=headers).json["user"]
+        self.assertEqual(saved_user["id"], user["id"])
+        self.assertEqual(saved_user["driver_license_filename"], "licencia.png")
+
+    def test_driver_license_upload_rejects_invalid_format_and_oversized_files(self):
+        user, token = self.register_client()
+        headers = {"Authorization": f"Bearer {token}"}
+
+        wrong_signature = self.client.post(
+            "/api/me/license",
+            headers=headers,
+            data={"license": (BytesIO(b"not a pdf"), "licencia.pdf")},
+            content_type="multipart/form-data",
+        )
+        self.assertEqual(wrong_signature.status_code, 400)
+        self.assertIn("error", wrong_signature.json)
+
+        unsupported = self.client.post(
+            "/api/me/license",
+            headers=headers,
+            data={"license": (BytesIO(b"plain text"), "licencia.txt")},
+            content_type="multipart/form-data",
+        )
+        self.assertEqual(unsupported.status_code, 400)
+        self.assertIn("error", unsupported.json)
+
+        maximum_size = self.app.config["MAX_LICENSE_FILE_SIZE"]
+        self.assertEqual(maximum_size, 5 * 1024 * 1024)
+        oversized_file = FileStorage(
+            stream=BytesIO(b"%PDF-" + b"x" * maximum_size),
+            filename="licencia.pdf",
+        )
+        with self.app.app_context(), self.assertRaisesRegex(LicenseUploadError, "5 MB"):
+            save_driver_license(user["id"], oversized_file)
+
+    def test_driver_license_upload_requires_client_authentication(self):
+        unauthenticated = self.client.post("/api/me/license")
+        self.assertEqual(unauthenticated.status_code, 401)
+
+        with BytesIO(b"%PDF-1.7\nlicense") as license_file:
+            forbidden = self.client.post(
+                "/api/me/license",
+                headers=self.admin_headers(),
+                data={"license": (license_file, "licencia.pdf")},
+                content_type="multipart/form-data",
+            )
+        self.assertEqual(forbidden.status_code, 403)
+
     def test_admin_can_manage_fleet_and_client_cannot(self):
         _, client_token = self.register_client()
         client_headers = {"Authorization": f"Bearer {client_token}"}
@@ -213,6 +309,8 @@ class RecommendationApiTests(unittest.TestCase):
             "model": "Corolla Cross",
             "year": 2025,
             "category": "camioneta",
+            "fuel_type": "diesel",
+            "transmission": "automatic",
             "passengers": 5,
             "uses": ["familiar"],
             "daily_rate_ars": 125000,
@@ -230,6 +328,21 @@ class RecommendationApiTests(unittest.TestCase):
         self.assertEqual(created.status_code, 201)
         vehicle_id = created.json["vehicle"]["id"]
         self.assertTrue(created.json["vehicle"]["is_demo"])
+        self.assertEqual(created.json["vehicle"]["fuel_type"], "diesel")
+        self.assertEqual(created.json["vehicle"]["transmission"], "automatic")
+
+        invalid_fuel = self.client.post(
+            "/api/vehicles",
+            headers=headers,
+            json={**payload, "fuel_type": "electrico"},
+        )
+        self.assertEqual(invalid_fuel.status_code, 400)
+        invalid_transmission = self.client.post(
+            "/api/vehicles",
+            headers=headers,
+            json={**payload, "transmission": "cvt"},
+        )
+        self.assertEqual(invalid_transmission.status_code, 400)
 
         updated = self.client.patch(
             f"/api/vehicles/{vehicle_id}",
@@ -348,6 +461,32 @@ class RecommendationApiTests(unittest.TestCase):
         contract = created.json["contract"]
         self.assertEqual(contract["total_ars"], 110000)
 
+        unsigned_payment = self.client.post(
+            f"/api/contracts/{contract['id']}/payments",
+            headers=headers,
+            json={"amount_ars": 40000, "method": "efectivo"},
+        )
+        self.assertEqual(unsigned_payment.status_code, 400)
+        self.assertIn("aceptarse al retirar", unsigned_payment.json["error"])
+
+        database = sqlite3.connect(self.database_path)
+        try:
+            pickup_at = datetime.now(timezone.utc) - timedelta(minutes=5)
+            database.execute(
+                "UPDATE reservations SET pickup_at = ? WHERE id = ?",
+                (pickup_at.isoformat(), reservation_id),
+            )
+            database.commit()
+        finally:
+            database.close()
+        acknowledged = self.client.post(
+            f"/api/contracts/{contract['id']}/pickup-acknowledgment",
+            headers={"Authorization": f"Bearer {client_token}"},
+            json={"accepted": True, "full_name": "Cliente de Prueba"},
+        )
+        self.assertEqual(acknowledged.status_code, 200)
+        self.assertTrue(acknowledged.json["contract"]["pickup_acknowledged_at"])
+
         cannot_cancel = self.client.post(
             f"/api/reservations/{reservation_id}/cancel",
             headers={"Authorization": f"Bearer {client_token}"},
@@ -402,6 +541,151 @@ class RecommendationApiTests(unittest.TestCase):
         self.assertEqual(
             returned_response.json["contract"]["return_condition"],
             "Sin daños visibles",
+        )
+
+    def test_pickup_acknowledgment_is_client_only_and_payment_needs_provider_config(self):
+        _, client_token = self.register_client()
+        pickup = self.future_time(3)
+        reservation = self.make_reservation(
+            client_token,
+            pickup,
+            pickup + timedelta(days=1),
+        )
+        self.assertEqual(reservation.status_code, 201)
+        headers = self.admin_headers()
+        created = self.client.post(
+            f"/api/reservations/{reservation.json['reservation']['id']}/contract",
+            headers=headers,
+        )
+        self.assertEqual(created.status_code, 201)
+        contract_id = created.json["contract"]["id"]
+        database = sqlite3.connect(self.database_path)
+        try:
+            pickup_at = datetime.now(timezone.utc) - timedelta(minutes=5)
+            database.execute(
+                "UPDATE reservations SET pickup_at = ? WHERE id = ?",
+                (pickup_at.isoformat(), reservation.json["reservation"]["id"]),
+            )
+            database.commit()
+        finally:
+            database.close()
+
+        forbidden = self.client.post(
+            f"/api/contracts/{contract_id}/pickup-acknowledgment",
+            headers=headers,
+            json={"accepted": True, "full_name": "Admin de Prueba"},
+        )
+        self.assertEqual(forbidden.status_code, 403)
+
+        unchecked = self.client.post(
+            f"/api/contracts/{contract_id}/pickup-acknowledgment",
+            headers={"Authorization": f"Bearer {client_token}"},
+            json={"accepted": False, "full_name": "Cliente de Prueba"},
+        )
+        self.assertEqual(unchecked.status_code, 400)
+
+        acknowledged = self.client.post(
+            f"/api/contracts/{contract_id}/pickup-acknowledgment",
+            headers={"Authorization": f"Bearer {client_token}"},
+            json={"accepted": True, "full_name": "Cliente de Prueba"},
+        )
+        self.assertEqual(acknowledged.status_code, 200)
+
+        checkout = self.client.post(
+            f"/api/contracts/{contract_id}/mercadopago/preference",
+            headers={"Authorization": f"Bearer {client_token}"},
+        )
+        self.assertEqual(checkout.status_code, 503)
+        self.assertIn("MERCADOPAGO_ACCESS_TOKEN", checkout.json["error"])
+
+    def test_mercadopago_checkout_verifies_and_records_approved_payment(self):
+        _, client_token = self.register_client()
+        pickup = self.future_time(3)
+        reservation = self.make_reservation(
+            client_token,
+            pickup,
+            pickup + timedelta(days=1),
+        )
+        self.assertEqual(reservation.status_code, 201)
+        admin_headers = self.admin_headers()
+        contract_response = self.client.post(
+            f"/api/reservations/{reservation.json['reservation']['id']}/contract",
+            headers=admin_headers,
+        )
+        self.assertEqual(contract_response.status_code, 201)
+        contract = contract_response.json["contract"]
+
+        database = sqlite3.connect(self.database_path)
+        try:
+            pickup_at = datetime.now(timezone.utc) - timedelta(minutes=5)
+            database.execute(
+                "UPDATE reservations SET pickup_at = ? WHERE id = ?",
+                (pickup_at.isoformat(), reservation.json["reservation"]["id"]),
+            )
+            database.commit()
+        finally:
+            database.close()
+
+        client_headers = {"Authorization": f"Bearer {client_token}"}
+        accepted = self.client.post(
+            f"/api/contracts/{contract['id']}/pickup-acknowledgment",
+            headers=client_headers,
+            json={"accepted": True, "full_name": "Cliente de Prueba"},
+        )
+        self.assertEqual(accepted.status_code, 200)
+
+        self.app.config.update(
+            {
+                "MERCADOPAGO_ACCESS_TOKEN": "TEST-access-token",
+                "MERCADOPAGO_RETURN_URL": "http://127.0.0.1:5173",
+            }
+        )
+        with patch(
+            "app.services.mercadopago_service.urllib.request.urlopen",
+            return_value=BytesIO(
+                json.dumps(
+                    {
+                        "id": "test-preference",
+                        "sandbox_init_point": "https://sandbox.example/checkout",
+                    }
+                ).encode(),
+            ),
+        ):
+            preference = self.client.post(
+                f"/api/contracts/{contract['id']}/mercadopago/preference",
+                headers=client_headers,
+                json={},
+            )
+        self.assertEqual(preference.status_code, 201)
+        self.assertEqual(
+            preference.json["checkout_url"],
+            "https://sandbox.example/checkout",
+        )
+
+        provider_payment = {
+            "external_reference": preference.json["external_reference"],
+            "currency_id": "ARS",
+            "transaction_amount": contract["total_ars"],
+            "status": "approved",
+        }
+        with patch(
+            "app.services.mercadopago_service.urllib.request.urlopen",
+            return_value=BytesIO(json.dumps(provider_payment).encode()),
+        ):
+            verified = self.client.post(
+                f"/api/contracts/{contract['id']}/mercadopago/verify",
+                headers=client_headers,
+                json={
+                    "payment_id": "123456",
+                    "external_reference": preference.json["external_reference"],
+                },
+            )
+        self.assertEqual(verified.status_code, 200)
+        self.assertEqual(verified.json["status"], "approved")
+        self.assertEqual(verified.json["contract"]["balance_ars"], 0)
+        self.assertEqual(
+            verified.json["contract"]["payments"][0]["method"],
+            "Mercado Pago",
         )
 
 

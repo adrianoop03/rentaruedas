@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import AppHeader from '../components/AppHeader.jsx'
+import ContractPreview from '../components/ContractPreview.jsx'
 import Notice from '../components/Notice.jsx'
+import ReservationModal from '../components/ReservationModal.jsx'
 import ReservationRow from '../components/ReservationRow.jsx'
 import VehicleCard from '../components/VehicleCard.jsx'
+import ClientProfile from './ClientProfile.jsx'
 import { apiRequest } from '../services/api.js'
 import {
   getDefaultRentalTimes,
@@ -18,8 +21,10 @@ const useOptions = [
 ]
 
 export default function ClientDashboard({ user, onLogout }) {
-  const [activeView, setActiveView] = useState('recommend')
+  const [activeView, setActiveView] = useState('home')
+  const [profileUser, setProfileUser] = useState(user)
   const [rentalTimes] = useState(getDefaultRentalTimes)
+  const [bookingTimes, setBookingTimes] = useState(getDefaultRentalTimes)
   const [form, setForm] = useState({
     passengers: '2',
     usage: 'ciudad',
@@ -27,11 +32,16 @@ export default function ClientDashboard({ user, onLogout }) {
     pickup_at: rentalTimes.pickup,
     return_at: rentalTimes.returned,
   })
+  const [vehicles, setVehicles] = useState([])
   const [recommendations, setRecommendations] = useState([])
   const [reservations, setReservations] = useState([])
+  const [bookingVehicle, setBookingVehicle] = useState(null)
+  const [draftReservation, setDraftReservation] = useState(null)
+  const [acceptanceReservation, setAcceptanceReservation] = useState(null)
   const [notice, setNotice] = useState(null)
   const [busy, setBusy] = useState(false)
   const [busyVehicle, setBusyVehicle] = useState(null)
+  const paymentReturnHandled = useRef(false)
 
   async function loadReservations() {
     try {
@@ -42,11 +52,25 @@ export default function ClientDashboard({ user, onLogout }) {
     }
   }
 
+  async function loadVehicles() {
+    try {
+      const result = await apiRequest('/api/vehicles')
+      setVehicles(result.vehicles)
+    } catch (error) {
+      setNotice({ message: error.message, variant: 'error' })
+    }
+  }
+
   useEffect(() => {
     let active = true
-    apiRequest('/api/reservations')
-      .then((result) => {
-        if (active) setReservations(result.reservations)
+    Promise.all([
+      apiRequest('/api/vehicles'),
+      apiRequest('/api/reservations'),
+    ])
+      .then(([vehicleResult, reservationResult]) => {
+        if (!active) return
+        setVehicles(vehicleResult.vehicles)
+        setReservations(reservationResult.reservations)
       })
       .catch((error) => {
         if (active) setNotice({ message: error.message, variant: 'error' })
@@ -56,8 +80,51 @@ export default function ClientDashboard({ user, onLogout }) {
     }
   }, [])
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const paymentStatus = params.get('mp_status')
+    if (!paymentStatus || paymentReturnHandled.current) return
+    paymentReturnHandled.current = true
+    const paymentId = params.get('payment_id') || params.get('collection_id')
+    const externalReference = params.get('external_reference')
+    const contractId = params.get('contract_id')
+    window.history.replaceState({}, '', window.location.pathname)
+
+    if (!paymentId || !externalReference || !contractId) {
+      Promise.resolve().then(() => setNotice({
+        message: paymentStatus === 'success'
+          ? 'Mercado Pago no devolvió los datos necesarios para verificar el pago. Actualizá tus reservas antes de volver a pagar.'
+          : 'El pago no se completó. Podés volver a intentarlo desde tus reservas.',
+        variant: paymentStatus === 'success' ? 'error' : 'info',
+      }))
+      return
+    }
+
+    apiRequest(`/api/contracts/${contractId}/mercadopago/verify`, {
+      method: 'POST',
+      body: { payment_id: paymentId, external_reference: externalReference },
+    })
+      .then(async (result) => {
+        setNotice(result.status === 'approved'
+          ? { message: 'Pago aprobado y registrado correctamente.', variant: 'success' }
+          : { message: `El pago todavía figura como ${result.status}. Revisá nuevamente en unos minutos.`, variant: 'info' })
+        const updated = await apiRequest('/api/reservations')
+        setReservations(updated.reservations)
+      })
+      .catch((error) => setNotice({ message: error.message, variant: 'error' }))
+  }, [])
+
   function updateForm(event) {
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }))
+  }
+
+  function openBooking(vehicle) {
+    setBookingTimes(getDefaultRentalTimes())
+    setBookingVehicle(vehicle)
+  }
+
+  function updateBookingTimes(event) {
+    setBookingTimes((current) => ({ ...current, [event.target.name]: event.target.value }))
   }
 
   async function search(event) {
@@ -90,30 +157,61 @@ export default function ClientDashboard({ user, onLogout }) {
     }
   }
 
-  async function reserve(vehicle) {
-    setBusyVehicle(vehicle.id)
+  async function reserve(event) {
+    event.preventDefault()
+    if (!bookingVehicle) return
+    setBusyVehicle(bookingVehicle.id)
     setNotice(null)
     try {
       const result = await apiRequest('/api/reservations', {
         method: 'POST',
         body: {
-          vehicle_id: vehicle.id,
-          pickup_at: fromDateTimeLocal(form.pickup_at),
-          return_at: fromDateTimeLocal(form.return_at),
+          vehicle_id: bookingVehicle.id,
+          pickup_at: fromDateTimeLocal(bookingTimes.pickup),
+          return_at: fromDateTimeLocal(bookingTimes.returned),
         },
       })
-      setNotice({
-        message: `Reserva confirmada para ${result.reservation.vehicle}. Tenés una ventana aproximada de una hora para retirar y devolver.`,
-        variant: 'success',
-      })
+      setBookingVehicle(null)
+      setDraftReservation(result.reservation)
       setRecommendations((current) =>
-        current.filter((item) => item.id !== vehicle.id),
+        current.filter((item) => item.id !== result.reservation.vehicle_id),
       )
-      await loadReservations()
+      await Promise.all([loadReservations(), loadVehicles()])
     } catch (error) {
       setNotice({ message: error.message, variant: 'error' })
     } finally {
       setBusyVehicle(null)
+    }
+  }
+
+  async function payWithMercadoPago(reservation) {
+    setNotice(null)
+    try {
+      const result = await apiRequest(
+        `/api/contracts/${reservation.contract_id}/mercadopago/preference`,
+        { method: 'POST', body: {} },
+      )
+      window.location.assign(result.checkout_url)
+    } catch (error) {
+      setNotice({ message: error.message, variant: 'error' })
+    }
+  }
+
+  async function acceptContract(fullName) {
+    if (!acceptanceReservation) return
+    try {
+      await apiRequest(
+        `/api/contracts/${acceptanceReservation.contract_id}/pickup-acknowledgment`,
+        {
+          method: 'POST',
+          body: { accepted: true, full_name: fullName },
+        },
+      )
+      setAcceptanceReservation(null)
+      setNotice({ message: 'Aceptación del contrato registrada. Ya podés continuar al pago.', variant: 'success' })
+      await loadReservations()
+    } catch (error) {
+      setNotice({ message: error.message, variant: 'error' })
     }
   }
 
@@ -140,97 +238,94 @@ export default function ClientDashboard({ user, onLogout }) {
         user={user}
       />
       <main className="page-container">
-        {activeView === 'recommend' ? (
+        {notice && <Notice variant={notice.variant}>{notice.message}</Notice>}
+        {activeView === 'home' && (
           <>
             <section className="welcome-row">
               <div>
                 <p className="eyebrow">Hola, {user.full_name.split(' ')[0]}</p>
-                <h1>¿A dónde vamos hoy?</h1>
-                <p className="muted">Contanos qué necesitás y buscamos opciones para tu viaje.</p>
+                <h1>Encontrá tu próximo vehículo</h1>
+                <p className="muted">Explorá la flota disponible y elegí el vehículo para tu viaje.</p>
               </div>
-              <div className="welcome-stamp" aria-hidden="true">AR<br />24+</div>
+              <button className="button button-outline" onClick={() => setActiveView('recommend')}>
+                Recomendador IA
+              </button>
             </section>
+            <section className="recommendations-section home-catalog">
+              <div className="section-heading">
+                <div>
+                  <p className="eyebrow">Catálogo</p>
+                  <h2>Vehículos disponibles</h2>
+                </div>
+                <span className="result-count">{vehicles.length} vehículos</span>
+              </div>
+              {vehicles.length ? (
+                <div className="vehicle-grid">
+                  {vehicles.map((vehicle) => (
+                    <VehicleCard
+                      key={vehicle.id}
+                      onReserve={() => openBooking(vehicle)}
+                      vehicle={vehicle}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="empty-state"><span aria-hidden="true">🚘</span><h2>No hay vehículos disponibles</h2><p>Volvé a consultar más tarde.</p></div>
+              )}
+            </section>
+          </>
+        )}
 
+        {activeView === 'recommend' && (
+          <>
+            <section className="welcome-row">
+              <div>
+                <p className="eyebrow">Recomendador local</p>
+                <h1>¿A dónde vamos hoy?</h1>
+                <p className="muted">Encontrá opciones que coincidan con tus necesidades.</p>
+              </div>
+              <span className="local-tag"><i /> Reglas locales</span>
+            </section>
             <section className="search-panel">
               <div className="section-heading">
                 <div>
-                  <p className="eyebrow">Recomendador local</p>
-                  <h2>Encontrá tu próximo vehículo</h2>
+                  <p className="eyebrow">Búsqueda inteligente</p>
+                  <h2>Contanos qué necesitás</h2>
                 </div>
-                <span className="local-tag"><i /> Motor local · sin servicios externos</span>
               </div>
               <form className="search-grid" onSubmit={search}>
                 <label>
                   ¿Cuántas personas?
-                  <input
-                    min="1"
-                    max="20"
-                    name="passengers"
-                    onChange={updateForm}
-                    required
-                    type="number"
-                    value={form.passengers}
-                  />
+                  <input min="1" max="20" name="passengers" onChange={updateForm} required type="number" value={form.passengers} />
                 </label>
                 <label>
                   Tipo de uso
                   <select name="usage" onChange={updateForm} value={form.usage}>
-                    {useOptions.map(([value, label]) => (
-                      <option key={value} value={value}>{label}</option>
-                    ))}
+                    {useOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </label>
                 <label>
                   Presupuesto diario
-                  <input
-                    min="1"
-                    name="budget_ars_per_day"
-                    onChange={updateForm}
-                    required
-                    type="number"
-                    value={form.budget_ars_per_day}
-                  />
+                  <input min="1" name="budget_ars_per_day" onChange={updateForm} required type="number" value={form.budget_ars_per_day} />
                 </label>
                 <label>
-                  Retiro · ventana de 1 hora
-                  <input
-                    name="pickup_at"
-                    onChange={updateForm}
-                    required
-                    type="datetime-local"
-                    value={form.pickup_at}
-                  />
+                  Retiro
+                  <input name="pickup_at" onChange={updateForm} required type="datetime-local" value={form.pickup_at} />
                 </label>
                 <label>
-                  Devolución · ventana de 1 hora
-                  <input
-                    min={form.pickup_at}
-                    name="return_at"
-                    onChange={updateForm}
-                    required
-                    type="datetime-local"
-                    value={form.return_at}
-                  />
+                  Devolución
+                  <input min={form.pickup_at} name="return_at" onChange={updateForm} required type="datetime-local" value={form.return_at} />
                 </label>
                 <button className="button button-primary search-button" disabled={busy}>
-                  {busy ? 'Buscando...' : 'Buscar recomendaciones'}
-                  <span aria-hidden="true">→</span>
+                  {busy ? 'Buscando...' : 'Buscar recomendaciones'} <span aria-hidden="true">→</span>
                 </button>
               </form>
-              <p className="form-footnote">
-                Reglas locales: modelos 2024+, capacidad, uso, presupuesto y disponibilidad para el horario.
-              </p>
+              <p className="form-footnote">Filtra por disponibilidad, capacidad, uso, año modelo y presupuesto.</p>
             </section>
-
-            {notice && <Notice variant={notice.variant}>{notice.message}</Notice>}
-
             {recommendations.length > 0 && (
               <section className="recommendations-section">
                 <div className="section-heading">
-                  <div>
-                    <p className="eyebrow">Resultados para tu búsqueda</p>
-                    <h2>Opciones que te pueden servir</h2>
-                  </div>
+                  <div><p className="eyebrow">Resultados</p><h2>Opciones para tu viaje</h2></div>
                   <span className="result-count">{recommendations.length} opciones</span>
                 </div>
                 <div className="vehicle-grid">
@@ -238,40 +333,34 @@ export default function ClientDashboard({ user, onLogout }) {
                     <VehicleCard
                       explanation={vehicle.explanation}
                       key={vehicle.id}
-                      onReserve={() => reserve(vehicle)}
+                      onReserve={() => openBooking(vehicle)}
                       vehicle={vehicle}
                     />
                   ))}
                 </div>
-                {busyVehicle && <p className="muted">Confirmando reserva...</p>}
               </section>
             )}
-
-            <section className="trust-strip">
-              <span className="trust-icon" aria-hidden="true">✦</span>
-              <p><strong>Recomendaciones transparentes.</strong> Cada opción explica los datos que coinciden con tu búsqueda.</p>
-              <span className="trust-label">MODO LOCAL</span>
-            </section>
           </>
-        ) : (
+        )}
+
+        {activeView === 'reservations' && (
           <section className="content-section">
             <div className="section-heading">
               <div>
                 <p className="eyebrow">Tu actividad</p>
                 <h1>Mis reservas</h1>
-                <p className="muted">Podés cancelar una reserva hasta 12 horas antes del retiro.</p>
+                <p className="muted">El contrato se acepta en el retiro; luego podrás pagar el saldo con Mercado Pago.</p>
               </div>
-              <button className="button button-outline" onClick={() => setActiveView('recommend')}>
-                Buscar vehículos
-              </button>
+              <button className="button button-outline" onClick={() => setActiveView('home')}>Explorar vehículos</button>
             </div>
-            {notice && <Notice variant={notice.variant}>{notice.message}</Notice>}
             {reservations.length ? (
               <div className="data-list">
                 {reservations.map((reservation) => (
                   <ReservationRow
                     key={reservation.id}
+                    onAcceptContract={() => setAcceptanceReservation(reservation)}
                     onCancel={() => cancelReservation(reservation)}
+                    onPay={() => payWithMercadoPago(reservation)}
                     reservation={reservation}
                   />
                 ))}
@@ -281,17 +370,42 @@ export default function ClientDashboard({ user, onLogout }) {
                 <span aria-hidden="true">🚘</span>
                 <h2>Todavía no tenés reservas</h2>
                 <p>Cuando elijas un vehículo, vas a encontrarlo acá.</p>
-                <button className="button button-primary" onClick={() => setActiveView('recommend')}>
-                  Explorar vehículos
-                </button>
+                <button className="button button-primary" onClick={() => setActiveView('home')}>Explorar vehículos</button>
               </div>
             )}
           </section>
+        )}
+        {activeView === 'profile' && (
+          <ClientProfile onUserUpdated={setProfileUser} user={profileUser} />
         )}
       </main>
       <footer className="app-footer">
         <span>Renta-Ruedas</span><span>Catálogo demostrativo · Programación 2</span>
       </footer>
+      {bookingVehicle && (
+        <ReservationModal
+          busy={busyVehicle === bookingVehicle.id}
+          dates={bookingTimes}
+          onClose={() => setBookingVehicle(null)}
+          onDateChange={updateBookingTimes}
+          onSubmit={reserve}
+          vehicle={bookingVehicle}
+        />
+      )}
+      {draftReservation && (
+        <ContractPreview
+          onClose={() => setDraftReservation(null)}
+          reservation={draftReservation}
+        />
+      )}
+      {acceptanceReservation && (
+        <ContractPreview
+          onAccept={acceptContract}
+          onClose={() => setAcceptanceReservation(null)}
+          reservation={acceptanceReservation}
+          userName={user.full_name}
+        />
+      )}
     </div>
   )
 }

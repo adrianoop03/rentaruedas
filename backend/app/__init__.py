@@ -16,6 +16,10 @@ def create_app(test_config=None):
 
     from pathlib import Path
 
+    if not test_config or "LICENSE_UPLOAD_DIRECTORY" not in test_config:
+        app.config["LICENSE_UPLOAD_DIRECTORY"] = str(
+            Path(app.config["DATABASE"]).parent / "licenses"
+        )
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
     app.teardown_appcontext(close_db)
     app.register_blueprint(api, url_prefix="/api")

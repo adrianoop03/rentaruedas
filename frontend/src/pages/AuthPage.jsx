@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import BrandLogo from '../components/BrandLogo.jsx'
 import Notice from '../components/Notice.jsx'
 import { apiRequest } from '../services/api.js'
 
@@ -30,9 +31,8 @@ export default function AuthPage({ onAuthenticated }) {
   return (
     <main className="auth-layout">
       <section className="auth-story">
-        <a className="brand brand-light" href="/">
-          <span className="brand-mark" aria-hidden="true">R-D</span>
-          <span>Renta<span className="brand-accent">-Ruedas</span></span>
+        <a className="brand" href="/">
+          <BrandLogo className="brand-logo-auth" />
         </a>
         <div className="auth-story-copy">
           <span className="hero-kicker">Tu camino, a tu manera</span>
@@ -48,7 +48,7 @@ export default function AuthPage({ onAuthenticated }) {
       <section className="auth-panel">
         <div className="auth-form-wrap">
           <div className="mobile-brand">
-            <span className="brand-mark" aria-hidden="true">R-D</span> Renta-Ruedas
+            <BrandLogo className="brand-logo-mobile" />
           </div>
           <p className="eyebrow">{mode === 'login' ? 'Qué bueno verte' : 'Empezá tu viaje'}</p>
           <h2>{mode === 'login' ? 'Ingresá a tu cuenta' : 'Crear cuenta de cliente'}</h2>

@@ -12,7 +12,10 @@ export async function apiRequest(path, options = {}) {
   const { body, headers = {}, ...requestOptions } = options
   const session = getCurrentSession()
   const requestHeaders = new Headers(headers)
-  if (body !== undefined) requestHeaders.set('Content-Type', 'application/json')
+  const isFormData = body instanceof FormData
+  if (body !== undefined && !isFormData) {
+    requestHeaders.set('Content-Type', 'application/json')
+  }
   if (session?.accessToken) {
     requestHeaders.set('Authorization', `Bearer ${session.accessToken}`)
   }
@@ -22,7 +25,7 @@ export async function apiRequest(path, options = {}) {
     response = await fetch(`${import.meta.env.VITE_API_URL || ''}${path}`, {
       ...requestOptions,
       headers: requestHeaders,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
     })
   } catch {
     throw new ApiError(
