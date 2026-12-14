@@ -15,6 +15,8 @@ def vehicle_to_dict(vehicle):
         "model": vehicle["model"],
         "year": vehicle["year"],
         "category": vehicle["category"],
+        "fuel_type": vehicle["fuel_type"],
+        "transmission": vehicle["transmission"],
         "passengers": vehicle["passengers"],
         "uses": json.loads(vehicle["uses"]),
         "daily_rate_ars": vehicle["daily_rate_ars"],

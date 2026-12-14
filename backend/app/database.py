@@ -10,6 +10,8 @@ DEMO_VEHICLES = [
         "model": "Cronos",
         "year": 2024,
         "category": "auto",
+        "fuel_type": "nafta",
+        "transmission": "manual",
         "passengers": 5,
         "uses": ["ciudad", "familiar", "mixto"],
         "daily_rate_ars": 55000,
@@ -19,6 +21,8 @@ DEMO_VEHICLES = [
         "model": "Yaris",
         "year": 2024,
         "category": "auto",
+        "fuel_type": "nafta",
+        "transmission": "automatic",
         "passengers": 5,
         "uses": ["ciudad", "familiar"],
         "daily_rate_ars": 70000,
@@ -28,6 +32,8 @@ DEMO_VEHICLES = [
         "model": "208",
         "year": 2024,
         "category": "auto",
+        "fuel_type": "nafta",
+        "transmission": "manual",
         "passengers": 5,
         "uses": ["ciudad", "familiar", "mixto"],
         "daily_rate_ars": 65000,
@@ -36,7 +42,9 @@ DEMO_VEHICLES = [
         "brand": "Chevrolet",
         "model": "Tracker",
         "year": 2024,
-        "category": "camioneta",
+        "category": "auto",
+        "fuel_type": "nafta",
+        "transmission": "automatic",
         "passengers": 5,
         "uses": ["familiar", "mixto"],
         "daily_rate_ars": 105000,
@@ -46,6 +54,8 @@ DEMO_VEHICLES = [
         "model": "Ranger",
         "year": 2024,
         "category": "camioneta",
+        "fuel_type": "diesel",
+        "transmission": "automatic",
         "passengers": 5,
         "uses": ["trabajo", "carga", "mixto"],
         "daily_rate_ars": 140000,
@@ -55,6 +65,8 @@ DEMO_VEHICLES = [
         "model": "Frontier",
         "year": 2024,
         "category": "camioneta",
+        "fuel_type": "diesel",
+        "transmission": "automatic",
         "passengers": 5,
         "uses": ["trabajo", "carga", "mixto"],
         "daily_rate_ars": 135000,
@@ -64,26 +76,54 @@ DEMO_VEHICLES = [
         "model": "Fiorino",
         "year": 2024,
         "category": "utilitario",
+        "fuel_type": "nafta",
+        "transmission": "manual",
         "passengers": 2,
         "uses": ["trabajo", "carga"],
         "daily_rate_ars": 90000,
     },
     {
-        "brand": "Fiat",
-        "model": "Pulse",
+        "brand": "Chevrolet",
+        "model": "Onix",
         "year": 2024,
-        "category": "camioneta",
+        "category": "auto",
+        "fuel_type": "nafta",
+        "transmission": "manual",
         "passengers": 5,
         "uses": ["ciudad", "familiar", "mixto"],
-        "daily_rate_ars": 95000,
+        "daily_rate_ars": 102000,
     },
     {
-        "brand": "Fiat",
-        "model": "Fastback",
+        "brand": "Chevrolet",
+        "model": "S10",
         "year": 2024,
         "category": "camioneta",
+        "fuel_type": "diesel",
+        "transmission": "automatic",
         "passengers": 5,
-        "uses": ["familiar", "mixto"],
+        "uses": ["trabajo", "carga", "mixto"],
+        "daily_rate_ars": 180000,
+    },
+    {
+        "brand": "Citroen",
+        "model": "Berlingo",
+        "year": 2024,
+        "category": "utilitario",
+        "fuel_type": "diesel",
+        "transmission": "manual",
+        "passengers": 2,
+        "uses": ["trabajo", "carga"],
+        "daily_rate_ars": 135000,
+    },
+    {
+        "brand": "Citroen",
+        "model": "C4 Cactus",
+        "year": 2024,
+        "category": "auto",
+        "fuel_type": "nafta",
+        "transmission": "automatic",
+        "passengers": 5,
+        "uses": ["ciudad", "familiar", "mixto"],
         "daily_rate_ars": 115000,
     },
     {
@@ -91,198 +131,242 @@ DEMO_VEHICLES = [
         "model": "Strada",
         "year": 2024,
         "category": "camioneta",
+        "fuel_type": "nafta",
+        "transmission": "manual",
         "passengers": 5,
         "uses": ["trabajo", "carga", "mixto"],
-        "daily_rate_ars": 120000,
-    },
-    {
-        "brand": "Toyota",
-        "model": "Corolla",
-        "year": 2024,
-        "category": "auto",
-        "passengers": 5,
-        "uses": ["ciudad", "familiar", "trabajo", "mixto"],
         "daily_rate_ars": 130000,
     },
     {
-        "brand": "Toyota",
-        "model": "Corolla Cross",
+        "brand": "Fiat",
+        "model": "Titano",
         "year": 2024,
         "category": "camioneta",
-        "passengers": 5,
-        "uses": ["familiar", "mixto"],
-        "daily_rate_ars": 145000,
-    },
-    {
-        "brand": "Toyota",
-        "model": "Hilux",
-        "year": 2024,
-        "category": "camioneta",
+        "fuel_type": "diesel",
+        "transmission": "automatic",
         "passengers": 5,
         "uses": ["trabajo", "carga", "mixto"],
-        "daily_rate_ars": 165000,
+        "daily_rate_ars": 190000,
     },
     {
-        "brand": "Volkswagen",
-        "model": "Polo",
+        "brand": "Hyundai",
+        "model": "HB20",
         "year": 2024,
         "category": "auto",
-        "passengers": 5,
-        "uses": ["ciudad", "familiar"],
-        "daily_rate_ars": 85000,
-    },
-    {
-        "brand": "Volkswagen",
-        "model": "Virtus",
-        "year": 2024,
-        "category": "auto",
+        "fuel_type": "nafta",
+        "transmission": "manual",
         "passengers": 5,
         "uses": ["ciudad", "familiar", "mixto"],
-        "daily_rate_ars": 100000,
+        "daily_rate_ars": 108000,
     },
     {
-        "brand": "Volkswagen",
-        "model": "Taos",
-        "year": 2024,
-        "category": "camioneta",
-        "passengers": 5,
-        "uses": ["familiar", "mixto"],
-        "daily_rate_ars": 145000,
-    },
-    {
-        "brand": "Renault",
-        "model": "Duster",
-        "year": 2024,
-        "category": "camioneta",
-        "passengers": 5,
-        "uses": ["familiar", "mixto"],
-        "daily_rate_ars": 120000,
-    },
-    {
-        "brand": "Renault",
-        "model": "Oroch",
-        "year": 2024,
-        "category": "camioneta",
-        "passengers": 5,
-        "uses": ["trabajo", "carga", "mixto"],
-        "daily_rate_ars": 135000,
-    },
-    {
-        "brand": "Renault",
-        "model": "Kangoo",
+        "brand": "Iveco",
+        "model": "Daily",
         "year": 2024,
         "category": "utilitario",
-        "passengers": 5,
-        "uses": ["familiar", "trabajo", "carga"],
-        "daily_rate_ars": 125000,
+        "fuel_type": "diesel",
+        "transmission": "manual",
+        "passengers": 2,
+        "uses": ["trabajo", "carga"],
+        "daily_rate_ars": 220000,
     },
     {
-        "brand": "Chevrolet",
-        "model": "Onix",
+        "brand": "Jeep",
+        "model": "Renegade",
         "year": 2024,
         "category": "auto",
+        "fuel_type": "nafta",
+        "transmission": "automatic",
         "passengers": 5,
-        "uses": ["ciudad", "familiar"],
-        "daily_rate_ars": 85000,
-    },
-    {
-        "brand": "Chevrolet",
-        "model": "Montana",
-        "year": 2024,
-        "category": "camioneta",
-        "passengers": 5,
-        "uses": ["trabajo", "carga", "mixto"],
+        "uses": ["ciudad", "familiar", "mixto"],
         "daily_rate_ars": 130000,
     },
     {
-        "brand": "Chevrolet",
-        "model": "S10",
+        "brand": "Mercedes",
+        "model": "Sprinter",
         "year": 2024,
-        "category": "camioneta",
+        "category": "utilitario",
+        "fuel_type": "diesel",
+        "transmission": "manual",
+        "passengers": 2,
+        "uses": ["trabajo", "carga"],
+        "daily_rate_ars": 230000,
+    },
+    {
+        "brand": "Nissan",
+        "model": "Kicks",
+        "year": 2024,
+        "category": "auto",
+        "fuel_type": "nafta",
+        "transmission": "automatic",
         "passengers": 5,
-        "uses": ["trabajo", "carga", "mixto"],
-        "daily_rate_ars": 165000,
+        "uses": ["ciudad", "familiar", "mixto"],
+        "daily_rate_ars": 125000,
     },
     {
         "brand": "Peugeot",
-        "model": "2008",
+        "model": "Landtrek",
         "year": 2024,
         "category": "camioneta",
+        "fuel_type": "diesel",
+        "transmission": "automatic",
         "passengers": 5,
-        "uses": ["ciudad", "familiar", "mixto"],
-        "daily_rate_ars": 125000,
+        "uses": ["trabajo", "carga", "mixto"],
+        "daily_rate_ars": 180000,
     },
     {
         "brand": "Peugeot",
         "model": "Partner",
         "year": 2024,
         "category": "utilitario",
-        "passengers": 5,
-        "uses": ["familiar", "trabajo", "carga"],
-        "daily_rate_ars": 120000,
+        "fuel_type": "nafta",
+        "transmission": "manual",
+        "passengers": 2,
+        "uses": ["trabajo", "carga"],
+        "daily_rate_ars": 125000,
     },
     {
-        "brand": "Citroën",
-        "model": "C3",
-        "year": 2024,
-        "category": "auto",
-        "passengers": 5,
-        "uses": ["ciudad", "familiar"],
-        "daily_rate_ars": 90000,
-    },
-    {
-        "brand": "Citroën",
-        "model": "Berlingo",
+        "brand": "Peugeot",
+        "model": "Partner 2",
         "year": 2024,
         "category": "utilitario",
-        "passengers": 5,
-        "uses": ["familiar", "trabajo", "carga"],
-        "daily_rate_ars": 120000,
-    },
-    {
-        "brand": "Nissan",
-        "model": "Kicks",
-        "year": 2024,
-        "category": "camioneta",
-        "passengers": 5,
-        "uses": ["ciudad", "familiar", "mixto"],
+        "fuel_type": "nafta",
+        "transmission": "manual",
+        "passengers": 2,
+        "uses": ["trabajo", "carga"],
         "daily_rate_ars": 130000,
     },
     {
-        "brand": "Nissan",
-        "model": "Versa",
-        "year": 2024,
-        "category": "auto",
-        "passengers": 5,
-        "uses": ["ciudad", "familiar", "mixto"],
-        "daily_rate_ars": 110000,
-    },
-    {
-        "brand": "Jeep",
-        "model": "Renegade",
+        "brand": "RAM",
+        "model": "1500",
         "year": 2024,
         "category": "camioneta",
+        "fuel_type": "nafta",
+        "transmission": "automatic",
         "passengers": 5,
-        "uses": ["familiar", "mixto"],
+        "uses": ["trabajo", "carga", "mixto"],
+        "daily_rate_ars": 260000,
+    },
+    {
+        "brand": "Renault",
+        "model": "Alaskan",
+        "year": 2024,
+        "category": "camioneta",
+        "fuel_type": "diesel",
+        "transmission": "automatic",
+        "passengers": 5,
+        "uses": ["trabajo", "carga", "mixto"],
+        "daily_rate_ars": 180000,
+    },
+    {
+        "brand": "Renault",
+        "model": "Kangoo",
+        "year": 2024,
+        "category": "utilitario",
+        "fuel_type": "nafta",
+        "transmission": "manual",
+        "passengers": 2,
+        "uses": ["trabajo", "carga"],
+        "daily_rate_ars": 130000,
+    },
+    {
+        "brand": "Renault",
+        "model": "Sandero",
+        "year": 2024,
+        "category": "auto",
+        "fuel_type": "nafta",
+        "transmission": "manual",
+        "passengers": 5,
+        "uses": ["ciudad", "familiar", "mixto"],
+        "daily_rate_ars": 105000,
+    },
+    {
+        "brand": "Toyota",
+        "model": "Corolla",
+        "year": 2024,
+        "category": "auto",
+        "fuel_type": "nafta",
+        "transmission": "automatic",
+        "passengers": 5,
+        "uses": ["ciudad", "familiar", "mixto"],
         "daily_rate_ars": 140000,
     },
     {
-        "brand": "Ford",
-        "model": "Territory",
+        "brand": "Toyota",
+        "model": "Corolla Cross",
         "year": 2024,
-        "category": "camioneta",
+        "category": "auto",
+        "fuel_type": "nafta",
+        "transmission": "automatic",
         "passengers": 5,
-        "uses": ["familiar", "mixto"],
-        "daily_rate_ars": 155000,
+        "uses": ["ciudad", "familiar", "mixto"],
+        "daily_rate_ars": 160000,
     },
     {
-        "brand": "Ford",
-        "model": "Maverick",
+        "brand": "Toyota",
+        "model": "Hilux",
         "year": 2024,
         "category": "camioneta",
+        "fuel_type": "diesel",
+        "transmission": "automatic",
         "passengers": 5,
         "uses": ["trabajo", "carga", "mixto"],
-        "daily_rate_ars": 170000,
+        "daily_rate_ars": 185000,
+    },
+    {
+        "brand": "Toyota",
+        "model": "Hilux 2",
+        "year": 2024,
+        "category": "camioneta",
+        "fuel_type": "diesel",
+        "transmission": "manual",
+        "passengers": 5,
+        "uses": ["trabajo", "carga", "mixto"],
+        "daily_rate_ars": 190000,
+    },
+    {
+        "brand": "Volkswagen",
+        "model": "Amarok",
+        "year": 2024,
+        "category": "camioneta",
+        "fuel_type": "diesel",
+        "transmission": "automatic",
+        "passengers": 5,
+        "uses": ["trabajo", "carga", "mixto"],
+        "daily_rate_ars": 200000,
+    },
+    {
+        "brand": "Volkswagen",
+        "model": "Amarok 2",
+        "year": 2024,
+        "category": "camioneta",
+        "fuel_type": "diesel",
+        "transmission": "manual",
+        "passengers": 5,
+        "uses": ["trabajo", "carga", "mixto"],
+        "daily_rate_ars": 205000,
+    },
+    {
+        "brand": "Volkswagen",
+        "model": "T-Cross",
+        "year": 2024,
+        "category": "auto",
+        "fuel_type": "nafta",
+        "transmission": "automatic",
+        "passengers": 5,
+        "uses": ["ciudad", "familiar", "mixto"],
+        "daily_rate_ars": 145000,
+    },
+    {
+        "brand": "Volkswagen",
+        "model": "Virtus",
+        "year": 2024,
+        "category": "auto",
+        "fuel_type": "nafta",
+        "transmission": "automatic",
+        "passengers": 5,
+        "uses": ["ciudad", "familiar", "mixto"],
+        "daily_rate_ars": 125000,
     },
 ]
 
@@ -321,6 +405,9 @@ def init_db():
             model TEXT NOT NULL,
             year INTEGER NOT NULL,
             category TEXT NOT NULL CHECK(category IN ('auto', 'camioneta', 'utilitario')),
+            fuel_type TEXT NOT NULL DEFAULT 'nafta' CHECK(fuel_type IN ('nafta', 'diesel')),
+            transmission TEXT NOT NULL DEFAULT 'manual'
+                CHECK(transmission IN ('automatic', 'manual')),
             passengers INTEGER NOT NULL CHECK(passengers > 0),
             uses TEXT NOT NULL,
             daily_rate_ars INTEGER NOT NULL CHECK(daily_rate_ars > 0),
@@ -344,6 +431,18 @@ def init_db():
         "active",
         "INTEGER NOT NULL DEFAULT 1",
     )
+    fuel_type_added = _add_column_if_missing(
+        database,
+        "vehicles",
+        "fuel_type",
+        "TEXT NOT NULL DEFAULT 'nafta' CHECK(fuel_type IN ('nafta', 'diesel'))",
+    )
+    transmission_added = _add_column_if_missing(
+        database,
+        "vehicles",
+        "transmission",
+        "TEXT NOT NULL DEFAULT 'manual' CHECK(transmission IN ('automatic', 'manual'))",
+    )
     if status_added:
         database.execute(
             """
@@ -351,6 +450,31 @@ def init_db():
             SET status = CASE WHEN available = 1 THEN 'available' ELSE 'out_of_service' END
             """
         )
+    if fuel_type_added:
+        database.execute(
+            """
+            UPDATE vehicles
+            SET fuel_type = 'diesel'
+            WHERE (brand = 'Ford' AND model = 'Ranger')
+               OR (brand = 'Nissan' AND model = 'Frontier')
+            """
+        )
+    if transmission_added:
+        for vehicle in DEMO_VEHICLES:
+            database.execute(
+                """
+                UPDATE vehicles
+                SET category = ?, fuel_type = ?, transmission = ?
+                WHERE brand = ? AND model = ? AND is_demo = 1
+                """,
+                (
+                    vehicle["category"],
+                    vehicle["fuel_type"],
+                    vehicle["transmission"],
+                    vehicle["brand"],
+                    vehicle["model"],
+                ),
+            )
     database.executescript(
         """
         CREATE TABLE IF NOT EXISTS users (
@@ -359,6 +483,9 @@ def init_db():
             email TEXT NOT NULL UNIQUE COLLATE NOCASE,
             password_hash TEXT NOT NULL,
             role TEXT NOT NULL CHECK(role IN ('client', 'admin')),
+            driver_license_storage_name TEXT,
+            driver_license_filename TEXT,
+            driver_license_uploaded_at TEXT,
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         );
 
@@ -379,6 +506,8 @@ def init_db():
             reservation_id INTEGER NOT NULL UNIQUE REFERENCES reservations(id),
             total_ars INTEGER NOT NULL CHECK(total_ars > 0),
             status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open', 'closed')),
+            pickup_acknowledged_at TEXT,
+            pickup_acknowledged_by TEXT,
             return_at TEXT,
             return_condition TEXT,
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -389,6 +518,19 @@ def init_db():
             contract_id INTEGER NOT NULL REFERENCES contracts(id),
             amount_ars INTEGER NOT NULL CHECK(amount_ars > 0),
             method TEXT NOT NULL,
+            provider_payment_id TEXT,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS payment_attempts (
+            external_reference TEXT PRIMARY KEY,
+            contract_id INTEGER NOT NULL REFERENCES contracts(id),
+            user_id INTEGER NOT NULL REFERENCES users(id),
+            amount_ars INTEGER NOT NULL CHECK(amount_ars > 0),
+            preference_id TEXT NOT NULL,
+            checkout_url TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'pending',
+            provider_payment_id TEXT,
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         );
 
@@ -400,41 +542,60 @@ def init_db():
             ON payments(contract_id);
         """
     )
+    _add_column_if_missing(database, "users", "driver_license_storage_name", "TEXT")
+    _add_column_if_missing(database, "users", "driver_license_filename", "TEXT")
+    _add_column_if_missing(database, "users", "driver_license_uploaded_at", "TEXT")
+    _add_column_if_missing(
+        database,
+        "contracts",
+        "pickup_acknowledged_at",
+        "TEXT",
+    )
+    _add_column_if_missing(
+        database,
+        "contracts",
+        "pickup_acknowledged_by",
+        "TEXT",
+    )
+    _add_column_if_missing(
+        database,
+        "payments",
+        "provider_payment_id",
+        "TEXT",
+    )
+    database.execute(
+        """
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_provider_payment
+        ON payments(provider_payment_id) WHERE provider_payment_id IS NOT NULL
+        """
+    )
     if current_app.config["SEED_DEMO_DATA"]:
         existing_vehicles = {
-            (row["brand"].casefold(), row["model"].casefold(), row["year"])
-            for row in database.execute(
-                "SELECT brand, model, year FROM vehicles"
-            ).fetchall()
+            (row["brand"].casefold(), row["model"].casefold())
+            for row in database.execute("SELECT brand, model FROM vehicles")
         }
-        vehicles_to_seed = [
-            vehicle
-            for vehicle in DEMO_VEHICLES
-            if (
-                vehicle["brand"].casefold(),
-                vehicle["model"].casefold(),
-                vehicle["year"],
-            )
-            not in existing_vehicles
-        ]
-        database.executemany(
-            """
-            INSERT INTO vehicles (
-                brand, model, year, category, passengers, uses,
-                daily_rate_ars, available, is_demo
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, 1)
-            """,
-            [
+        for vehicle in DEMO_VEHICLES:
+            key = (vehicle["brand"].casefold(), vehicle["model"].casefold())
+            if key in existing_vehicles:
+                continue
+            database.execute(
+                """
+                INSERT INTO vehicles (
+                    brand, model, year, category, fuel_type, transmission,
+                    passengers, uses, daily_rate_ars, available, is_demo
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1)
+                """,
                 (
                     vehicle["brand"],
                     vehicle["model"],
                     vehicle["year"],
                     vehicle["category"],
+                    vehicle["fuel_type"],
+                    vehicle["transmission"],
                     vehicle["passengers"],
                     json.dumps(vehicle["uses"], ensure_ascii=False),
                     vehicle["daily_rate_ars"],
-                )
-                for vehicle in vehicles_to_seed
-            ],
-        )
+                ),
+            )
+            existing_vehicles.add(key)
     database.commit()

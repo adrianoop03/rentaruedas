@@ -34,4 +34,7 @@ def user_to_dict(user):
         "full_name": user["full_name"],
         "email": user["email"],
         "role": user["role"],
+        "driver_license_filename": user["driver_license_filename"],
+        "driver_license_uploaded_at": user["driver_license_uploaded_at"],
+        "has_driver_license": bool(user["driver_license_storage_name"]),
     }
