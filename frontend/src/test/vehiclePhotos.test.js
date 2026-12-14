@@ -7,28 +7,53 @@ import { fileURLToPath } from 'node:url'
 import { getVehiclePhoto } from '../services/vehiclePhotos.js'
 
 const publicDirectory = fileURLToPath(new URL('../../public/', import.meta.url))
-const demoVehicles = [
+const demoVehiclesWithImages = [
+  ['Chevrolet', 'Onix'],
+  ['Chevrolet', 'S10'],
+  ['Citroen', 'Berlingo'],
+  ['Citroen', 'C4 Cactus'],
   ['Fiat', 'Cronos'],
-  ['Toyota', 'Yaris'],
+  ['Fiat', 'Strada'],
+  ['Fiat', 'Titano'],
   ['Peugeot', '208'],
-  ['Chevrolet', 'Tracker'],
   ['Ford', 'Ranger'],
+  ['Hyundai', 'HB20'],
+  ['Iveco', 'Daily'],
+  ['Jeep', 'Renegade'],
+  ['Mercedes', 'Sprinter'],
   ['Nissan', 'Frontier'],
-  ['Fiat', 'Fiorino'],
+  ['Nissan', 'Kicks'],
+  ['Peugeot', 'Landtrek'],
+  ['Peugeot', 'Partner'],
+  ['Peugeot', 'Partner 2'],
+  ['RAM', '1500'],
+  ['Renault', 'Alaskan'],
+  ['Renault', 'Kangoo'],
+  ['Renault', 'Sandero'],
+  ['Toyota', 'Corolla'],
+  ['Toyota', 'Corolla Cross'],
+  ['Toyota', 'Hilux'],
+  ['Toyota', 'Hilux 2'],
+  ['Volkswagen', 'Amarok'],
+  ['Volkswagen', 'Amarok 2'],
+  ['Volkswagen', 'T-Cross'],
+  ['Volkswagen', 'Virtus'],
 ]
 
-test('all seeded demo vehicles have local photos and license attribution', () => {
-  for (const [brand, model] of demoVehicles) {
+test('all supplied vehicle images map to local catalog vehicles', () => {
+  assert.equal(demoVehiclesWithImages.length, 30)
+  for (const [brand, model] of demoVehiclesWithImages) {
     const photo = getVehiclePhoto({ brand, model })
 
     assert.ok(photo, `Missing photo mapping for ${brand} ${model}`)
     assert.ok(existsSync(resolve(publicDirectory, photo.src.slice(1))), photo.src)
-    assert.ok(photo.credit, `Missing photo credit for ${brand} ${model}`)
-    assert.ok(photo.licenseUrl, `Missing photo license for ${brand} ${model}`)
-    assert.ok(photo.source, `Missing photo source for ${brand} ${model}`)
   }
 })
 
-test('unknown vehicles use the existing category illustration fallback', () => {
-  assert.equal(getVehiclePhoto({ brand: 'Marca', model: 'Desconocido' }), null)
+test('vehicles without an exact matching supplied image use the category fallback', () => {
+  assert.equal(getVehiclePhoto({ brand: 'Toyota', model: 'Yaris' }), null)
+})
+
+test('the provided RentaRuedas logo is included in public assets', () => {
+  assert.ok(existsSync(resolve(publicDirectory, 'images/brand/rentaruedas-logo.png')))
 })

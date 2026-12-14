@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Notice from '../../components/Notice.jsx'
 import { apiRequest } from '../../services/api.js'
 import { formatCurrency } from '../../services/format.js'
+import { getVehiclePhoto } from '../../services/vehiclePhotos.js'
 
 const availableUses = [
   ['ciudad', 'Ciudad'],
@@ -16,6 +17,8 @@ const initialForm = {
   model: '',
   year: '2024',
   category: 'auto',
+  fuel_type: 'nafta',
+  transmission: 'manual',
   passengers: '5',
   uses: ['ciudad'],
   daily_rate_ars: '',
@@ -143,6 +146,18 @@ export default function FleetPage() {
               </select>
             </label>
           </div>
+          <label>Combustible
+            <select name="fuel_type" onChange={update} value={form.fuel_type}>
+              <option value="nafta">Nafta</option>
+              <option value="diesel">Diésel</option>
+            </select>
+          </label>
+          <label>Caja
+            <select name="transmission" onChange={update} value={form.transmission}>
+              <option value="manual">Manual</option>
+              <option value="automatic">Automática</option>
+            </select>
+          </label>
           <div className="two-fields">
             <label>Pasajeros<input min="1" name="passengers" onChange={update} required type="number" value={form.passengers} /></label>
             <label>Tarifa diaria demo (ARS)<input min="1" name="daily_rate_ars" onChange={update} required type="number" value={form.daily_rate_ars} /></label>
@@ -173,11 +188,15 @@ export default function FleetPage() {
             {vehicles.map((vehicle) => (
               <article className={`fleet-row ${vehicle.active ? '' : 'fleet-row-inactive'}`} key={vehicle.id}>
                 <div className="fleet-car-icon" aria-hidden="true">
-                  {vehicle.category === 'utilitario' ? '🚐' : vehicle.category === 'camioneta' ? '🛻' : '🚘'}
+                  {getVehiclePhoto(vehicle) ? (
+                    <img alt="" className="fleet-car-photo" src={getVehiclePhoto(vehicle).src} />
+                  ) : (
+                    vehicle.category === 'utilitario' ? '🚐' : vehicle.category === 'camioneta' ? '🛻' : '🚘'
+                  )}
                 </div>
                 <div className="fleet-vehicle-info">
                   <strong>{vehicle.brand} {vehicle.model}</strong>
-                  <span>{vehicle.year} · {vehicle.passengers} pasajeros · {formatCurrency(vehicle.daily_rate_ars)}/día</span>
+                  <span>{vehicle.year} · {vehicle.passengers} pasajeros · {vehicle.fuel_type === 'diesel' ? 'Diésel' : 'Nafta'} · {vehicle.transmission === 'automatic' ? 'Automática' : 'Manual'} · {formatCurrency(vehicle.daily_rate_ars)}/día</span>
                 </div>
                 {vehicle.active ? (
                   <>

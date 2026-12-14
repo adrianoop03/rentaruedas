@@ -1,24 +1,37 @@
+import BrandLogo from './BrandLogo.jsx'
+
 export default function AppHeader({ user, activeView, onNavigate, onLogout }) {
   return (
     <header className="topbar">
       <a className="brand" href="/" aria-label="Renta-Ruedas, inicio">
-        <span className="brand-mark" aria-hidden="true">R-D</span>
-        <span>Renta<span className="brand-accent">-Ruedas</span></span>
+        <BrandLogo className="brand-logo-header" />
       </a>
       <nav className="main-nav" aria-label="Navegacion principal">
         {user.role === 'client' ? (
           <>
             <button
+              className={activeView === 'home' ? 'nav-link active' : 'nav-link'}
+              onClick={() => onNavigate('home')}
+            >
+              Inicio
+            </button>
+            <button
               className={activeView === 'recommend' ? 'nav-link active' : 'nav-link'}
               onClick={() => onNavigate('recommend')}
             >
-              Explorar autos
+              Recomendador
             </button>
             <button
               className={activeView === 'reservations' ? 'nav-link active' : 'nav-link'}
               onClick={() => onNavigate('reservations')}
             >
               Mis reservas
+            </button>
+            <button
+              className={activeView === 'profile' ? 'nav-link active' : 'nav-link'}
+              onClick={() => onNavigate('profile')}
+            >
+              Mi perfil
             </button>
           </>
         ) : (
