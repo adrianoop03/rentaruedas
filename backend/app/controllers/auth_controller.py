@@ -1,8 +1,10 @@
-from flask import Blueprint, g, jsonify, request
+from flask import Blueprint, current_app, g, jsonify, request
+from werkzeug.exceptions import RequestEntityTooLarge
 
 from ..models.user import user_to_dict
 from ..security import create_access_token, token_required
 from ..services.auth_service import AuthError, authenticate, register_client
+from ..services.license_service import LicenseUploadError, save_driver_license
 
 
 auth = Blueprint("auth", __name__)
@@ -51,3 +53,25 @@ def login():
 @token_required
 def me():
     return jsonify({"user": g.current_user})
+
+
+@auth.post("/me/license")
+@token_required
+def upload_license():
+    if g.current_user["role"] != "client":
+        return jsonify({"error": "Solo los clientes pueden cargar una licencia."}), 403
+
+    try:
+        user = save_driver_license(
+            g.current_user["id"],
+            request.files.get("license"),
+        )
+    except LicenseUploadError as error:
+        return jsonify({"error": str(error)}), 400
+
+    return jsonify({"user": user_to_dict(user)})
+
+
+@auth.errorhandler(RequestEntityTooLarge)
+def request_too_large(_error):
+    return jsonify({"error": "El archivo supera el límite permitido de 5 MB."}), 413

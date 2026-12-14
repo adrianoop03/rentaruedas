@@ -27,6 +27,8 @@ def validate_vehicle_data(data, partial=False):
         "model",
         "year",
         "category",
+        "fuel_type",
+        "transmission",
         "passengers",
         "uses",
         "daily_rate_ars",
@@ -46,6 +48,8 @@ def validate_vehicle_data(data, partial=False):
     model = data.get("model", existing.get("model"))
     year = data.get("year", existing.get("year"))
     category = data.get("category", existing.get("category"))
+    fuel_type = data.get("fuel_type", existing.get("fuel_type"))
+    transmission = data.get("transmission", existing.get("transmission"))
     passengers = data.get("passengers", existing.get("passengers"))
     uses = data.get("uses", existing.get("uses"))
     rate = data.get("daily_rate_ars", existing.get("daily_rate_ars"))
@@ -58,6 +62,10 @@ def validate_vehicle_data(data, partial=False):
         raise VehicleError("El ano modelo debe ser 2024 o posterior.")
     if category not in CATEGORIES:
         raise VehicleError("La categoria debe ser auto, camioneta o utilitario.")
+    if fuel_type not in {"nafta", "diesel"}:
+        raise VehicleError("El combustible debe ser nafta o diesel.")
+    if transmission not in {"automatic", "manual"}:
+        raise VehicleError("La caja debe ser automática o manual.")
     if isinstance(passengers, bool) or not isinstance(passengers, int) or passengers < 1:
         raise VehicleError("La capacidad debe ser un entero positivo.")
     if (
@@ -78,6 +86,8 @@ def validate_vehicle_data(data, partial=False):
         "model": model.strip(),
         "year": year,
         "category": category,
+        "fuel_type": fuel_type,
+        "transmission": transmission,
         "passengers": passengers,
         "uses_json": json.dumps(uses, ensure_ascii=False),
         "daily_rate_ars": rate,
@@ -102,6 +112,8 @@ def edit_vehicle(vehicle_id, data):
         "model": vehicle["model"],
         "year": vehicle["year"],
         "category": vehicle["category"],
+        "fuel_type": vehicle["fuel_type"],
+        "transmission": vehicle["transmission"],
         "passengers": vehicle["passengers"],
         "uses": json.loads(vehicle["uses"]),
         "daily_rate_ars": vehicle["daily_rate_ars"],

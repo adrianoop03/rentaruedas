@@ -51,15 +51,17 @@ def create_vehicle(data):
     cursor = database.execute(
         """
         INSERT INTO vehicles (
-            brand, model, year, category, passengers, uses,
+            brand, model, year, category, fuel_type, transmission, passengers, uses,
             daily_rate_ars, available, is_demo, status, active
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, 1, 'available', 1)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, 'available', 1)
         """,
         (
             data["brand"],
             data["model"],
             data["year"],
             data["category"],
+            data["fuel_type"],
+            data["transmission"],
             data["passengers"],
             data["uses_json"],
             data["daily_rate_ars"],
@@ -74,7 +76,7 @@ def update_vehicle(vehicle_id, data):
     database.execute(
         """
         UPDATE vehicles
-        SET brand = ?, model = ?, year = ?, category = ?, passengers = ?,
+        SET brand = ?, model = ?, year = ?, category = ?, fuel_type = ?, transmission = ?, passengers = ?,
             uses = ?, daily_rate_ars = ?, status = ?, available = ?
         WHERE id = ?
         """,
@@ -83,6 +85,8 @@ def update_vehicle(vehicle_id, data):
             data["model"],
             data["year"],
             data["category"],
+            data["fuel_type"],
+            data["transmission"],
             data["passengers"],
             data["uses_json"],
             data["daily_rate_ars"],
