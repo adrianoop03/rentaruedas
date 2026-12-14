@@ -16,10 +16,6 @@ export default function VehicleCard({ vehicle, explanation, onReserve }) {
               src={photo.src}
             />
             <span className="photo-illustrative">Imagen ilustrativa</span>
-            <span className="vehicle-photo-credit">
-              <a href={photo.source} rel="noreferrer" target="_blank">{photo.credit}</a>
-              <a href={photo.licenseUrl} rel="noreferrer" target="_blank">{photo.license}</a>
-            </span>
           </>
         ) : (
           <span className="vehicle-emoji" aria-hidden="true">
@@ -35,9 +31,11 @@ export default function VehicleCard({ vehicle, explanation, onReserve }) {
             <p className="eyebrow">{vehicle.brand} · {vehicle.year}</p>
             <h3>{vehicle.model}</h3>
           </div>
-          <span className="capacity-pill">{vehicle.passengers} pasajeros</span>
+          <span className="capacity-pill">
+            {vehicle.passengers} pasajeros · {vehicle.fuel_type === 'diesel' ? 'Diésel' : 'Nafta'} · {vehicle.transmission === 'automatic' ? 'Automático' : 'Manual'}
+          </span>
         </div>
-        <p className="vehicle-explanation">{explanation}</p>
+        {explanation && <p className="vehicle-explanation">{explanation}</p>}
         <div className="vehicle-footer">
           <div>
             <strong>{formatCurrency(vehicle.daily_rate_ars)}</strong>
